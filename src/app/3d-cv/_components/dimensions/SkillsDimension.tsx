@@ -1,17 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import toast from 'react-hot-toast';
 import { cn } from '@/lib/utils';
-import EntryForm from '../EntryForm';
-import { Action } from '../ui';
-import DimensionFrame, { AddButton, useEditor } from './DimensionFrame';
-import EntryCard from './EntryCard';
+import ColumnToggle, { useColumns } from './ColumnToggle';
+import DimensionFrame, { PillButton, useEditor, Widget } from './DimensionFrame';
+import InlineEntryList from './InlineEntryList';
+import { useAddFromUrl } from './useAddFromUrl';
 import { EmptyState } from './ListDimension';
 import { SKILL_CATEGORIES, SPECS } from '../../_lib/entries';
 import { useCv3d } from '../../_lib/store';
 
-/** Screen 9 — Skill Status, filtered by the four skill categories. */
+/**
+ * Screen 9 — Skill Status. Small rounded filters by the four skill categories, then the
+ * skills as cards in a grid. Icons on the right switch the grid between 2 and 3 columns.
+ */
 
 const TAB_LABEL: Record<(typeof SKILL_CATEGORIES)[number], string> = {
   Technical: 'Technical',
@@ -22,39 +24,35 @@ const TAB_LABEL: Record<(typeof SKILL_CATEGORIES)[number], string> = {
 
 export default function SkillsDimension() {
   const spec = SPECS.skills;
-  const { state, saveEntry, removeEntry } = useCv3d();
+  const { state } = useCv3d();
   const { editor, open, close } = useEditor();
+  useAddFromUrl('name', open);
   const [tab, setTab] = useState<(typeof SKILL_CATEGORIES)[number] | 'all'>('all');
+  const { cols, setCols, gridClass } = useColumns();
   const entries = state.entries.skills;
   const shown = tab === 'all' ? entries : entries.filter((e) => e.values.category === tab);
 
   return (
-    <DimensionFrame dimension="skills" heading={spec.heading} subtitle={spec.subtitle} hideFooter={editor.open}>
-      {editor.open ? (
-        <EntryForm
-          key={editor.entry?.id ?? 'new'}
-          spec={spec}
-          initial={editor.entry}
-          presets={editor.presets}
-          onCancel={close}
-          onSave={(entry) => {
-            saveEntry('skills', entry);
-            toast.success(editor.entry ? 'Skill updated.' : 'Skill added.');
-            close();
-          }}
-          onDelete={
-            editor.entry
-              ? () => {
-                  removeEntry('skills', editor.entry!.id);
-                  toast.success('Skill removed.');
-                  close();
-                }
-              : undefined
-          }
-        />
-      ) : (
-        <>
-          <div role="tablist" aria-label="Skill category" className="flex flex-wrap gap-2">
+    <DimensionFrame
+      dimension="skills"
+      heading={spec.heading}
+      subtitle={spec.subtitle}
+      action={
+        !editor.open && (
+          <PillButton solid onClick={() => open(null, tab === 'all' ? undefined : { category: tab })}>
+            Add skill
+          </PillButton>
+        )
+      }
+    >
+      <Widget>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          {/* A small red bar, only as wide as its tabs: the selected one is white. */}
+          <div
+            role="tablist"
+            aria-label="Skill category"
+            className="inline-flex w-fit max-w-full flex-wrap items-center gap-0.5 rounded-full bg-brand-accent p-1 shadow-sm"
+          >
             {(['all', ...SKILL_CATEGORIES] as const).map((c) => (
               <button
                 key={c}
@@ -63,8 +61,8 @@ export default function SkillsDimension() {
                 aria-selected={tab === c}
                 onClick={() => setTab(c)}
                 className={cn(
-                  'rounded-full px-4 py-1.5 text-sm font-medium transition',
-                  tab === c ? 'bg-[hsl(var(--cv-primary))] text-white' : 'bg-muted text-foreground hover:brightness-95',
+                  'rounded-full px-2.5 py-1 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+                  tab === c ? 'bg-white text-brand-accent shadow-sm' : 'text-white/90 hover:bg-white/15 hover:text-white',
                 )}
               >
                 {c === 'all' ? `All (${entries.length})` : TAB_LABEL[c]}
@@ -72,35 +70,36 @@ export default function SkillsDimension() {
             ))}
           </div>
 
-          <div className="mt-4 mb-3 flex justify-end">
-            <AddButton onClick={() => open(null, tab === 'all' ? undefined : { category: tab })}>Add Skill</AddButton>
+          {/* Grid view: 2 or 3 columns. */}
+          <ColumnToggle cols={cols} onChange={setCols} />
+        </div>
+
+        <InlineEntryList
+          dimension="skills"
+          entries={shown}
+          editor={editor}
+          onEdit={(entry) => open(entry)}
+          onClose={close}
+          gridClass={gridClass}
+          empty={
+            // Built on every render (InlineEntryList decides when to show it), so it must
+            // also work on the "All" tab, which has no category label.
+            entries.length === 0 || tab === 'all' ? (
+              <EmptyState noun="Skill" dimension="skills" />
+            ) : (
+              <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">No skills under {TAB_LABEL[tab]} yet.</p>
+            )
+          }
+        />
+
+        {tab !== 'all' && entries.length > 0 && (
+          <div className="mt-4 flex justify-center">
+            <PillButton icon={null} onClick={() => setTab('all')}>
+              View all skills ({entries.length})
+            </PillButton>
           </div>
-
-          {entries.length === 0 ? (
-            <EmptyState noun="Skill" onAdd={() => open(null)} />
-          ) : shown.length > 0 ? (
-            <ul className="space-y-3">
-              {shown.map((entry) => (
-                <li key={entry.id}>
-                  <EntryCard dimension="skills" entry={entry} onEdit={() => open(entry)} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-xl bg-muted p-3 text-sm text-muted-foreground">
-              No {TAB_LABEL[tab as (typeof SKILL_CATEGORIES)[number]].toLowerCase()} skills yet.
-            </p>
-          )}
-
-          {tab !== 'all' && entries.length > 0 && (
-            <div className="mt-4">
-              <Action look="outline" onClick={() => setTab('all')}>
-                View All Skills ({entries.length})
-              </Action>
-            </div>
-          )}
-        </>
-      )}
+        )}
+      </Widget>
     </DimensionFrame>
   );
 }

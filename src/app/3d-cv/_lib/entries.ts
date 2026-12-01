@@ -18,10 +18,21 @@ export interface EvidenceRef {
   kind: 'file' | 'link';
 }
 
+/** Where an entry read from a CV came from. Entries the candidate typed have none. */
+export interface EntryOrigin {
+  /** The line of the CV this entry was taken from. */
+  quote: string;
+  /** False for scans and photos, where the quote can't be checked against the file. */
+  verified: boolean;
+  /** Set when the candidate accepts or edits it. Until then it can't reach a CV. */
+  confirmed: boolean;
+}
+
 export interface Entry {
   id: string;
   values: Record<string, string>;
   evidence: EvidenceRef | null;
+  origin?: EntryOrigin;
 }
 
 export type ListDimensionId = Exclude<DimensionId, 'attributes'>;
@@ -150,8 +161,6 @@ export interface DimensionSpec {
   fields: FieldSpec[];
   /** Extra rules beyond "required"; returns field-keyed messages. */
   validate?: (values: Record<string, string>, evidence: EvidenceRef | null) => Record<string, string>;
-  /** Score target: this many evidence-backed entries make the dimension 100%. */
-  target: number;
 }
 
 const YEAR_NOW = new Date().getFullYear();
@@ -180,20 +189,16 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
     noun: 'Knowledge Area',
     heading: 'Add Your Knowledge Areas',
     subtitle: 'Tell us what subjects, concepts, tools, systems or professional areas you understand.',
-    target: 5,
     fields: [
       { key: 'area', label: 'Knowledge area', kind: 'text', required: true, placeholder: 'e.g. Networking Fundamentals' },
       { key: 'level', label: 'Knowledge level', kind: 'select', options: KNOWLEDGE_LEVELS, required: true },
       { key: 'source', label: 'How did you gain it?', kind: 'select', options: KNOWLEDGE_SOURCES },
     ],
-    validate: (v, ev): Record<string, string> =>
-      v.level === 'Expert-Level Knowledge' && !ev ? { level: 'Expert-level claims need evidence. Attach proof below or choose a lower level.' } : {},
   },
   skills: {
     noun: 'Skill',
     heading: 'Add Your Skills',
     subtitle: 'Tell us what you can do, how well you can do it, and what proof you have.',
-    target: 5,
     fields: [
       { key: 'name', label: 'Skill name', kind: 'text', required: true, placeholder: 'e.g. Windows Troubleshooting' },
       { key: 'category', label: 'Category', kind: 'select', options: SKILL_CATEGORIES, required: true, half: true },
@@ -202,16 +207,14 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
       { key: 'lastUsed', label: 'Last used', kind: 'select', options: LAST_USED, half: true },
       { key: 'related', label: 'Related project or experience', kind: 'text', placeholder: 'e.g. IT Support internship' },
     ],
-    validate: (v, ev): Record<string, string> =>
-      v.level === 'Expert' && !ev ? { level: 'Expert-level claims need evidence. Attach proof below or choose a lower level.' } : {},
   },
   projects: {
     noun: 'Project',
     heading: 'Add Your Projects',
     subtitle: 'Projects help prove your skills, knowledge and readiness for the jobs you want.',
-    target: 2,
     fields: [
       { key: 'title', label: 'Project title', kind: 'text', required: true },
+      { key: 'link', label: 'Project link', kind: 'url', placeholder: 'e.g. https://github.com/you/project' },
       { key: 'type', label: 'Project type', kind: 'select', options: PROJECT_TYPES, required: true, half: true },
       { key: 'role', label: 'Your role', kind: 'text', required: true, placeholder: 'e.g. Team Lead', half: true },
       { key: 'summary', label: 'Project summary', kind: 'textarea', required: true, placeholder: 'What was the project and what did you do?' },
@@ -222,13 +225,12 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
       { key: 'start', label: 'Start', kind: 'month', half: true },
       { key: 'end', label: 'End', kind: 'month', half: true },
     ],
-    validate: (v) => checkRange(v, 'start', 'end'),
+    validate: (v) => ({ ...checkRange(v, 'start', 'end'), ...checkUrl(v, 'link') }),
   },
   education: {
     noun: 'Education',
     heading: 'Add Your Education',
     subtitle: 'Add all your degrees and academic background.',
-    target: 1,
     fields: [
       { key: 'degree', label: 'Degree / program', kind: 'text', required: true, placeholder: 'e.g. BS Computer Science' },
       { key: 'institution', label: 'Institution', kind: 'text', required: true },
@@ -244,7 +246,6 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
     noun: 'Certification',
     heading: 'Add Your Certifications',
     subtitle: 'Add professional certificates you have earned.',
-    target: 1,
     fields: [
       { key: 'name', label: 'Certification name', kind: 'text', required: true, placeholder: 'e.g. CompTIA IT Fundamentals (ITF+)' },
       { key: 'issuer', label: 'Issuing body', kind: 'text', required: true },
@@ -259,7 +260,6 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
     noun: 'Training',
     heading: 'Add Your Trainings',
     subtitle: 'Add short courses, workshops and training programs.',
-    target: 1,
     fields: [
       { key: 'title', label: 'Training title', kind: 'text', required: true },
       { key: 'provider', label: 'Provider', kind: 'text', required: true },
@@ -273,7 +273,6 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
     noun: 'Experience',
     heading: 'Add Your Experience',
     subtitle: 'Add your work experience, internships and relevant roles.',
-    target: 2,
     fields: [
       { key: 'title', label: 'Job title', kind: 'text', required: true },
       { key: 'organization', label: 'Organization / client', kind: 'text', required: true },
@@ -293,7 +292,6 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
     noun: 'Exposure',
     heading: 'Add Your Exposure',
     subtitle: 'The industries, clients, systems, teams and contexts you have worked in or around.',
-    target: 2,
     fields: [
       { key: 'title', label: 'Exposure title', kind: 'text', required: true, placeholder: 'e.g. Banking sector IT operations' },
       { key: 'type', label: 'Type of exposure', kind: 'select', options: EXPOSURE_TYPES, required: true },
@@ -307,12 +305,44 @@ export const SPECS: Record<ListDimensionId, DimensionSpec> = {
 
 /* ---------------------------------------------------------------------------
    Scoring — drives the status badges and the completion ring.
-   Proof counts more than a claim: an entry with evidence is worth 1, a
-   candidate-stated one 0.7. Attribute ratings backed by anything other than
-   self-reflection are worth 1, self-rated ones 0.6.
+
+   A score says how much of a dimension is finished, not how impressive it is:
+     Missing       nothing there
+     Needs Review  something there, but details are missing or it is unconfirmed
+     Good          every entry has its details and the candidate has confirmed it
+
+   Entries the candidate typed count as confirmed; entries read from a CV don't
+   until the candidate accepts them. Attributes need rating by the candidate,
+   because a CV can't show them.
    --------------------------------------------------------------------------- */
 
 export const ATTRIBUTE_TARGET = 9;
+
+/** The lowest score a started dimension can have, so it never reads as Missing. */
+const STARTED_SCORE = 5;
+
+/** Labels of the fields this entry still needs before it can be accepted. */
+export function missingFields(dimension: ListDimensionId, entry: Entry): string[] {
+  const spec = SPECS[dimension];
+  const visible = spec.fields.filter((f) => !f.hiddenWhen?.(entry.values));
+  const blank = visible.filter((f) => f.required && !entry.values[f.key]?.trim());
+  const invalid = Object.keys(spec.validate?.(entry.values, entry.evidence) ?? {});
+  const fields = [...blank, ...visible.filter((f) => invalid.includes(f.key) && !blank.includes(f))];
+  return fields.map((f) => f.label);
+}
+
+export function isEntryDone(dimension: ListDimensionId, entry: Entry): boolean {
+  return missingFields(dimension, entry).length === 0 && (entry.origin?.confirmed ?? true);
+}
+
+/** One line for the review screen, such as "3 found: 1 needs details, 2 to confirm". */
+export function dimensionNote(dimension: ListDimensionId, entries: Entry[]): string {
+  if (entries.length === 0) return 'Nothing found yet';
+  const incomplete = entries.filter((e) => missingFields(dimension, e).length > 0).length;
+  const unconfirmed = entries.filter((e) => missingFields(dimension, e).length === 0 && e.origin && !e.origin.confirmed).length;
+  const todo = [incomplete && `${incomplete} ${incomplete === 1 ? 'needs' : 'need'} details`, unconfirmed && `${unconfirmed} to confirm`].filter(Boolean);
+  return todo.length ? `${entries.length} found: ${todo.join(', ')}` : `${entries.length} confirmed`;
+}
 
 export type EntriesByDimension = Record<ListDimensionId, Entry[]>;
 
@@ -324,14 +354,16 @@ export const EMPTY_ENTRIES: EntriesByDimension = {
 export function scoreOf(entries: EntriesByDimension, attributes: Attributes): Record<DimensionId, number> {
   const out = {} as Record<DimensionId, number>;
   for (const id of Object.keys(SPECS) as ListDimensionId[]) {
-    const weight = entries[id].reduce((sum, e) => sum + (e.evidence ? 1 : 0.7), 0);
-    out[id] = Math.min(100, Math.round((weight / SPECS[id].target) * 100));
+    const list = entries[id];
+    if (list.length === 0) {
+      out[id] = 0;
+      continue;
+    }
+    const done = list.filter((e) => isEntryDone(id, e)).length;
+    out[id] = Math.max(STARTED_SCORE, Math.floor((done / list.length) * 100));
   }
-  const attrWeight = Object.values(attributes).reduce(
-    (sum, a) => sum + (a.rating ? (a.source && a.source !== 'Self-reflection' ? 1 : 0.6) : 0),
-    0,
-  );
-  out.attributes = Math.min(100, Math.round((attrWeight / ATTRIBUTE_TARGET) * 100));
+  const rated = Object.values(attributes).filter((a) => a.rating).length;
+  out.attributes = Math.min(100, Math.round((rated / ATTRIBUTE_TARGET) * 100));
   return out;
 }
 

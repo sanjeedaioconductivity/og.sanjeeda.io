@@ -19,10 +19,12 @@ function Inner({
   onToken,
   onError,
   busy,
+  label = 'Sign up with Google',
 }: {
   onToken: (accessToken: string) => void;
   onError: () => void;
   busy: boolean;
+  label?: string;
 }) {
   const login = useGoogleLogin({
     flow: 'implicit',
@@ -37,7 +39,7 @@ function Inner({
       type="button"
       onClick={() => login()}
       disabled={busy}
-      className="flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-[#dadce0] bg-white px-4 text-[13px] font-medium text-[#3c4043] shadow-sm transition hover:bg-[#f8faff] hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-70"
+      className="flex h-9 w-full items-center justify-center gap-2.5 rounded-lg border border-[#dadce0] bg-white px-4 text-xs font-medium text-[#3c4043] shadow-sm transition hover:bg-[#f8faff] hover:shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4285f4] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-wait disabled:opacity-70"
     >
       {busy ? (
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -49,7 +51,7 @@ function Inner({
           <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
         </svg>
       )}
-      {busy ? 'Signing you in…' : 'Sign up with Google'}
+      {busy ? 'Signing you in…' : label}
     </button>
   );
 }
@@ -58,6 +60,8 @@ export default function GoogleSignupButton(props: {
   onToken: (accessToken: string) => void;
   onError: () => void;
   busy: boolean;
+  /** Button text; "Sign up with Google" by default, "Log in with Google" on the login page. */
+  label?: string;
 }) {
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   if (!clientId) return null;

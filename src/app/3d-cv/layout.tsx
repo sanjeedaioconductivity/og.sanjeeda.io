@@ -29,9 +29,9 @@ export const metadata: Metadata = {
 
 const CV3D_TOKENS = [
   // Light
-  '[--background:240_33%_98%]',
+  '[--background:0_0%_96%]', // whitesmoke (#f5f5f5)
   '[--card:0_0%_100%]',
-  '[--muted:240_20%_96%]',
+  '[--muted:0_0%_92%]',
   '[--muted-foreground:230_12%_42%]',
   '[--border:235_20%_90%]',
   '[--input:235_20%_86%]',
@@ -60,7 +60,9 @@ const CV3D_TOKENS = [
 export default function Cv3dLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`cv3d-surface min-h-screen bg-background text-foreground ${CV3D_TOKENS}`}>
-      <Cv3dProvider>{children}</Cv3dProvider>
+      <Cv3dProvider>
+        {children}
+      </Cv3dProvider>
     </div>
   );
 }

@@ -178,7 +178,7 @@ html:has(.og-surface) body {
 /* Same fix for the 3D CVs module (3d-cv/layout.tsx). Keep these literals identical to
    `--background` in its CV3D_TOKENS, light and dark. */
 html:has(.cv3d-surface) body {
-  background-color: hsl(240 33% 98%);
+  background-color: hsl(0 0% 96%); /* whitesmoke, #f5f5f5 */
 }
 .dark:has(.cv3d-surface) body {
   background-color: hsl(230 35% 18%);
@@ -383,4 +383,124 @@ body {
 .page-break {
   display: block;
 }
+}
+
+/* 3D CV dashboard: the cards on the left, the radar chart in a fixed-width column on the right. */
+@media (min-width: 1024px) {
+  .cv3d-dash-grid {
+    grid-template-columns: minmax(0, 1fr) 32rem;
+    align-items: start;
+  }
+}
+
+/* 3D CV dashboard: the short "steps" under the heading, each with a small red dot. */
+.cv3d-steps > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.cv3d-steps > li::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.3rem;
+  height: 0.3rem;
+  margin-top: 0.4rem;
+  border-radius: 9999px;
+  background-color: #dc2626;
+}
+
+/* 3D CV dashboard, second row: the radar chart beside the circular completion graph. */
+@media (min-width: 1024px) {
+  .cv3d-profile-row {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+/* 3D CV dashboard: the nine dimension cards, five in the first row and four in the second,
+   each a small fixed-width card. */
+@media (min-width: 1024px) {
+  ol.cv3d-dim-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* 3D CV dashboard dimension buttons: they pop in one after another, the next one to
+   work on keeps a soft pulse so the eye lands on it, and the number badge bounces on
+   hover. Reduced-motion users get none of it (the rule above shortens every animation). */
+@keyframes cv3d-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.88);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cv3d-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 hsl(var(--cv-primary) / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 7px hsl(var(--cv-primary) / 0);
+  }
+}
+
+@keyframes cv3d-bounce {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35) rotate(-8deg);
+  }
+  70% {
+    transform: scale(0.95) rotate(4deg);
+  }
+}
+
+li.cv3d-dim-pop {
+  animation: cv3d-pop 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+li.cv3d-dim-pop > a.cv3d-dim-next {
+  animation: cv3d-pulse 2s ease-out 1s infinite;
+  border-color: hsl(var(--cv-primary));
+}
+
+li.cv3d-dim-pop > a:hover .cv3d-dim-num,
+li.cv3d-dim-pop > a:focus-visible .cv3d-dim-num {
+  animation: cv3d-bounce 0.5s ease;
+}
+
+/* 3D CV wallpaper: a tile of tiny coloured icons, keywords (ATS, CV, JOB, Skills …), maths-free,
+   and little graphs, drawn faintly so the content stays easy to read. The picture sits on a layer behind the
+   content, and it is only an image, so the colours behind it (light and dark) are unchanged. The
+   frosted cards on the dashboard blur this picture with backdrop-filter. */
+.cv3d-surface,
+.cv3d-wallpaper {
+  position: relative;
+  isolation: isolate;
+}
+.cv3d-surface::before,
+.cv3d-wallpaper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: url('/3d-cv/wallpaper.svg');
+  background-size: 800px 960px;
+}
+.cv3d-wallpaper {
+  overflow: hidden;
 }

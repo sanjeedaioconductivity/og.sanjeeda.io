@@ -18,7 +18,6 @@ import "swiper/css/pagination";
 
 // `href` makes the whole card a link; a service without a page yet stays plain.
 const services: {
-  number: string;
   name: string;
   eyebrow: string;
   description: string;
@@ -26,44 +25,39 @@ const services: {
   href?: string;
 }[] = [
   {
-    number: "01",
     name: "Personality Assessment",
     eyebrow: "Discover yourself",
     description: "A guided assessment that shows where you naturally thrive.",
-    image: "/services/khudi-card-v9.jpg",
+    image: "/services/khudi-card-v10.jpg",
     href: "/khudiassessment",
   },
   {
-    number: "02",
     name: "3D CVs",
     eyebrow: "Tell your full story",
     description: "An AI-assisted profile that stands out beyond a resume.",
-    image: "/services/3d-cv-card-v4.jpg",
+    image: "/services/3d-cv-card-v16.jpg",
     href: "/3d-cv",
   },
   {
-    number: "03",
     name: "Offer Calculator",
     eyebrow: "Compare with confidence",
     description: "See the real value of every offer before you say yes.",
-    image: "/services/offer-letter-card-v10.jpg",
+    image: "/services/offer-letter-card-v11.jpg",
     href: "/offer-letter",
   },
   {
-    number: "04",
     name: "Mentoring Programs",
     eyebrow: "Learn from experience",
     description: "Direction and accountability from mentors who've been there.",
-    image: "/services/pgp-card-v3.jpg",
+    image: "/services/pgp-card-v4.jpg",
     // Mentoring is delivered through the Professional Grooming Program (PGP).
     href: "/pgp-access",
   },
   {
-    number: "05",
     name: "Offer Guide",
     eyebrow: "Find your direction",
     description: "Personalized guidance that turns confusion into a clear plan.",
-    image: "/services/offer-guide-card-v7.jpg",
+    image: "/services/offer-guide-card-v8.jpg",
     href: "/offerguide",
   },
 ];
@@ -145,9 +139,6 @@ export default function ModernServices() {
                     sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 460px"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-brand-ink text-xs font-bold text-white">
-                    {service.number}
-                  </span>
                 </div>
 
                 <div className="pt-4">

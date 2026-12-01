@@ -1,5 +1,3 @@
-import { MIN_COMPLETION_FOR_CV } from '../_lib/dimensions';
-
 /** The "46% Profile Complete" donut from mockup screens 5 and 7. */
 export default function ProgressRing({
   percent,
@@ -8,7 +6,7 @@ export default function ProgressRing({
 }: {
   percent: number;
   label?: string;
-  /** Replaces the 60%-lock line under the ring. */
+  /** Replaces the line under the ring. An empty string shows no line. */
   note?: string;
 }) {
   const size = 128;
@@ -17,7 +15,6 @@ export default function ProgressRing({
   const circumference = 2 * Math.PI * r;
   const clamped = Math.max(0, Math.min(100, percent));
   const offset = circumference * (1 - clamped / 100);
-  const unlocked = clamped >= MIN_COMPLETION_FOR_CV;
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -49,12 +46,9 @@ export default function ProgressRing({
           <span className="text-xs text-muted-foreground">{label}</span>
         </div>
       </div>
-      <p className="text-center text-xs text-muted-foreground">
-        {note ??
-          (unlocked
-          ? 'Your profile is strong enough to generate a CV.'
-          : `Complete at least ${MIN_COMPLETION_FOR_CV}% to generate your first CV.`)}
-      </p>
+      {(note ?? 'The more you complete, the stronger your 3D CV.') && (
+        <p className="text-center text-xs text-muted-foreground">{note ?? 'The more you complete, the stronger your 3D CV.'}</p>
+      )}
     </div>
   );
 }

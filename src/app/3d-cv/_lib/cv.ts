@@ -1,6 +1,16 @@
-import { careerStageLabel, STAGE_ORDER, type CareerStage, type DimensionId } from './dimensions';
-import { ATTRIBUTES, formatMonth, splitLines, splitList, type Entry, type ListDimensionId } from './entries';
-import type { JobDescription, JobTerm } from './jobs';
+import { CAREER_STAGES, careerStageLabel, STAGE_ORDER, type CareerStage, type DimensionId } from './dimensions';
+import {
+  ATTRIBUTES,
+  formatMonth,
+  RATING_DOTS,
+  splitLines,
+  splitList,
+  type AttributeRating,
+  type Entry,
+  type ListDimensionId,
+} from './entries';
+import { isGeneralJob, type JobDescription, type JobTerm } from './jobs';
+import { linkUrls, looksLikeAddress } from './links';
 import {
   matchJob,
   totalExperienceMonths,
@@ -18,16 +28,13 @@ import {
  * in the profile (concept §9). Each CV line keeps a pointer to its source entry.
  */
 
-export const FREE_VERSION_LIMIT = 3;
-export const FREE_EXPIRY_DAYS = 21;
-
 export type SectionChoices = Partial<Record<DimensionId, 'show' | 'hide'>>;
 
 export interface CvVersion {
   id: string;
   name: string;
   createdAt: string;
-  /** Free plan: versions expire after 3 weeks. Null on a paid plan. */
+  /** No longer used: CVs are kept until the candidate deletes them. Old versions may still carry a date. */
   expiresAt: string | null;
   job: JobDescription;
   mode: CvMode;
@@ -62,10 +69,9 @@ export function makeVersion(args: {
   const now = args.now ?? new Date();
   return {
     id: args.id,
-    name: `${args.job.analysis.title || 'CV'} – ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`,
+    name: `${isGeneralJob(args.job) ? 'My 3D CV' : args.job.analysis.title || 'CV'} – ${now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`,
     createdAt: now.toISOString(),
-    // Prototype accounts are all on the free plan.
-    expiresAt: new Date(now.getTime() + FREE_EXPIRY_DAYS * 86_400_000).toISOString(),
+    expiresAt: null,
     job: args.job,
     mode: args.mode,
     stage: args.stage,
@@ -79,8 +85,14 @@ export function makeVersion(args: {
   };
 }
 
-export function isExpired(v: CvVersion, now = new Date()): boolean {
-  return !!v.expiresAt && new Date(v.expiresAt) <= now;
+/**
+ * CVs no longer expire (the free-plan limit and Upgrade were removed): every CV the
+ * candidate made stays in My CVs until they delete it. Kept as a function so the
+ * pages that ask still work.
+ */
+export function isExpired(_v: CvVersion): boolean {
+  void _v;
+  return false;
 }
 
 /* ---------------------------------------------------------------------------
@@ -98,7 +110,10 @@ const OPENERS: [RegExp, string][] = [
 ];
 
 export function polish(line: string): string {
-  let s = line.replace(/^[-•*]\s*/, '').replace(/\s+/g, ' ').trim();
+  let s = line
+    .replace(/^[-•*]\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (!s) return s;
   for (const [re, to] of OPENERS) s = s.replace(re, to);
   s = s.charAt(0).toUpperCase() + s.slice(1);
@@ -120,7 +135,8 @@ function duration(months: number): string {
 
 function dateRange(start?: string, end?: string, current?: boolean): string {
   if (!start) return '';
-  return `${formatMonth(start)} – ${current ? 'Present' : end ? formatMonth(end) : ''}`.trim();
+  const to = current ? 'Present' : end ? formatMonth(end) : '';
+  return to ? `${formatMonth(start)} – ${to}` : formatMonth(start);
 }
 
 /* ---------------------------------------------------------------------------
@@ -131,6 +147,18 @@ export interface CvItem {
   id: string;
   heading: string;
   sub: string;
+  /** A short paragraph under the heading, written without a bullet (a project's description). */
+  intro?: string;
+  /** A link shown on the right of the heading (a project's URL). */
+  link?: string;
+  /** Plain text on the right of the heading line, e.g. an education's years. */
+  subRight?: string;
+  /** Plain text on the right of the sub line, e.g. a certificate's issue date. */
+  subEnd?: string;
+  /** A small plain line under the item, e.g. a credential ID. */
+  note?: string;
+  /** A rating as filled dots out of 5 (attributes). */
+  dots?: number;
   bullets: string[];
   dimension: DimensionId;
   evidence: boolean;
@@ -144,6 +172,24 @@ export interface CvSection {
   items: CvItem[];
   /** Not relevant by default; included because the candidate chose to show it. */
   shownByChoice?: boolean;
+  /** How many more lines this section could show (they do not match the job), for a "show them" button. */
+  moreCount?: number;
+  /** Listed on one line, names only, separated by " | " (knowledge and skills), to keep the CV short. */
+  inline?: boolean;
+  /** Laid out side by side in columns, each with its rating dots (attributes). */
+  grid?: boolean;
+}
+
+/** A contact entry that is a web address (LinkedIn, portfolio), shown on its own line. */
+export const isWebLink = (s: string) =>
+  /^(https?:\/\/|www\.)|(linkedin|github)\.com\//i.test(s) || (!s.includes('@') && looksLikeAddress(s));
+
+/** The contact details split for the header: email, phone and city on one line, links on the next. */
+export function contactLines(contact: string[]): { details: string; links: string } {
+  return {
+    details: contact.filter((c) => !isWebLink(c)).join('  |  '),
+    links: contact.filter(isWebLink).join('  |  '),
+  };
 }
 
 export interface CvDocument {
@@ -168,7 +214,27 @@ const SECTION_HEADING: Record<DimensionId, string> = {
 
 /** Shown whatever the job: a CV without them reads as hiding something. */
 const ALWAYS_SHOWN: DimensionId[] = ['education', 'experience'];
+/** Sections written as one line of names: "SQL | Python | React". */
+const INLINE_SECTIONS: DimensionId[] = ['knowledge', 'skills'];
 const MAX_ITEMS: Partial<Record<DimensionId, number>> = { skills: 10, knowledge: 8, projects: 4 };
+
+/**
+ * Takes the first link out of a piece of text: "Integrated platform … analytics. Link:
+ * https://www.sanjeeda.io." → the text without it, and "https://www.sanjeeda.io".
+ */
+export function takeLink(text: string): { text: string; link: string } {
+  const match = text.match(/(?:\b(?:link|url|demo|website)\s*[:：]\s*)?((?:https?:\/\/|www\.)[^\s,;)]+)/i);
+  if (!match || match.index === undefined) return { text, link: '' };
+  // Trailing punctuation off, and "Https://" (capitalised at a sentence start) back to "https://".
+  const link = match[1].replace(/[.,;:!?)\]]+$/, '').replace(/^(https?|www)(?=[:.])/i, (m) => m.toLowerCase());
+  const rest = `${text.slice(0, match.index)} ${text.slice(match.index + match[0].length)}`
+    .replace(/\s+([.,;:])/g, '$1')
+    .replace(/\.{2,}/g, '.')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s.,;:–—-]+/, '')
+    .trim();
+  return { text: rest, link };
+}
 
 function itemFor(d: ListDimensionId, e: Entry, matched: boolean): CvItem {
   const v = e.values;
@@ -176,39 +242,55 @@ function itemFor(d: ListDimensionId, e: Entry, matched: boolean): CvItem {
   const thisMonth = new Date().toISOString().slice(0, 7);
   switch (d) {
     case 'knowledge':
-      return { ...base, heading: v.area, sub: v.level ?? '', bullets: [] };
+      // Knowledge and skills are listed by name only, on one line (see CvSection.inline).
+      return { ...base, heading: v.area, sub: '', bullets: [] };
     case 'skills':
-      return { ...base, heading: v.name, sub: [v.category, v.level].filter(Boolean).join(' · '), bullets: [] };
-    case 'projects':
+      return { ...base, heading: v.name, sub: '', bullets: [] };
+    case 'projects': {
+      // Under the name: the technologies used (tools first, then skills), not the role or type.
+      const tech = [...splitList(v.tools), ...splitList(v.skills)].filter(
+        (t, i, all) => all.findIndex((x) => x.toLowerCase() === t.toLowerCase()) === i,
+      );
+      // A link written inside the description ("… Link: https://…") moves to the right of the name.
+      const { text: summary, link: found } = takeLink(v.summary ?? '');
       return {
         ...base,
         heading: v.title,
-        sub: [v.role, v.type, dateRange(v.start, v.end)].filter(Boolean).join(' · '),
-        bullets: [
-          polish(v.summary ?? ''),
-          ...(v.outcome ? [polish(v.outcome)] : []),
-          ...(v.tools ? [`Tools: ${splitList(v.tools).join(', ')}.`] : []),
-        ].filter(Boolean),
+        sub: tech.join(', '),
+        intro: polish(summary),
+        link: v.link?.trim() || found || undefined,
+        bullets: v.outcome ? [polish(v.outcome)] : [],
       };
+    }
     case 'education':
       return {
         ...base,
         heading: v.degree,
-        sub: [v.institution, v.startYear && v.endYear ? `${v.startYear} – ${v.endYear}` : '', v.grade].filter(Boolean).join(' · '),
-        bullets: [
-          ...(v.majors ? [`Major subjects: ${splitList(v.majors).join(', ')}.`] : []),
-          ...(v.fyp ? [`Final year project: ${v.fyp}.`] : []),
-        ],
+        // The years go on the right of the degree line; the institute (and grade) below.
+        sub: [v.institution, v.grade].filter(Boolean).join(' · '),
+        subRight: v.startYear && v.endYear ? `${v.startYear} – ${v.endYear}` : v.endYear || v.startYear || undefined,
+        // Majors and final year project as plain lines, without bullets.
+        intro: [v.majors ? `Major subjects: ${splitList(v.majors).join(', ')}.` : '', v.fyp ? `Final year project: ${v.fyp}.` : '']
+          .filter(Boolean)
+          .join(' '),
+        bullets: [],
       };
     case 'certifications': {
       const expired = v.expires && v.expires < thisMonth;
       return {
         ...base,
         heading: v.name,
-        sub: [v.issuer, v.issued ? `Issued ${formatMonth(v.issued)}` : '', expired ? `Expired ${formatMonth(v.expires)}` : v.expires ? `Valid until ${formatMonth(v.expires)}` : '']
-          .filter(Boolean)
-          .join(' · '),
-        bullets: v.credentialId ? [`Credential ID: ${v.credentialId}.`] : [],
+        // The dates on the right of the certificate name (like education years); the issuer below.
+        sub: v.issuer ?? '',
+        subRight:
+          [
+            v.issued ? `Issued ${formatMonth(v.issued)}` : '',
+            expired ? `Expired ${formatMonth(v.expires)}` : v.expires ? `Valid until ${formatMonth(v.expires)}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · ') || undefined,
+        note: v.credentialId ? `Credential ID: ${v.credentialId}` : undefined,
+        bullets: [],
       };
     }
     case 'trainings':
@@ -222,15 +304,20 @@ function itemFor(d: ListDimensionId, e: Entry, matched: boolean): CvItem {
       return {
         ...base,
         heading: v.title,
-        sub: [v.organization, v.location, dateRange(v.start, v.end, v.current === 'true')].filter(Boolean).join(' · '),
+        // Company and city on the left, the dates on the right of the same line.
+        sub: [v.organization, v.location].filter(Boolean).join(' · '),
+        subEnd: dateRange(v.start, v.end, v.current === 'true') || undefined,
         bullets: [...splitLines(v.responsibilities), ...splitLines(v.achievements)].map(polish),
       };
     case 'exposure':
       return {
         ...base,
-        heading: v.title,
-        sub: [v.type, v.duration].filter(Boolean).join(' · '),
-        bullets: [polish(v.context ?? ''), ...(v.learned ? [polish(v.learned)] : [])].filter(Boolean),
+        // The kind of exposure ("Industry exposure") is the heading, what it was sits under it,
+        // and the duration is on the right. The context sentences stay in the profile only.
+        heading: v.type || v.title,
+        sub: v.type ? v.title : '',
+        subRight: v.duration || undefined,
+        bullets: [],
       };
   }
 }
@@ -240,7 +327,7 @@ export interface CvPlan {
   match: MatchResult;
   doc: CvDocument;
   /** Dimensions left out of the CV and why. */
-  hiddenSections: { dimension: DimensionId; reason: string; canShow: boolean }[];
+  hiddenSections: { dimension: DimensionId; reason: string; canShow: boolean; count: number }[];
 }
 
 export function planCv(version: CvVersion): CvPlan {
@@ -248,6 +335,8 @@ export function planCv(version: CvVersion): CvPlan {
   const match = matchJob(job.analysis, profile, mode);
   const entries = usableEntries(profile.entries, mode);
   const hidden = new Set(version.hidden);
+  // A general 3D CV has no job to filter by, so every section shows everything it has.
+  const general = isGeneralJob(job);
 
   const sections: CvSection[] = [];
   const hiddenSections: CvPlan['hiddenSections'] = [];
@@ -260,35 +349,47 @@ export function planCv(version: CvVersion): CvPlan {
     let available: CvItem[];
     let byDefault: CvItem[];
     if (d === 'attributes') {
-      // Attribute claims only when backed by something other than self-reflection
-      // (concept §15 screen 14). By default, only the ones the job asks for.
-      available = ATTRIBUTES.filter((name) => {
-        const a = profile.attributes[name];
-        return a?.rating && a.source && a.source !== 'Self-reflection' && !hidden.has(name);
-      })
+      // Every rated attribute, strongest first, with its rating: the candidate rates these
+      // themselves, so the CV shows all of them rather than only evidence-backed ones.
+      const RANK: Record<string, number> = { High: 0, Medium: 1, Low: 2 };
+      available = ATTRIBUTES.filter((name) => profile.attributes[name]?.rating && !hidden.has(name))
         .map((name) => ({
-          id: name, dimension: 'attributes' as const, heading: name,
-          sub: `${profile.attributes[name].rating} · based on ${profile.attributes[name].source.toLowerCase()}`,
-          bullets: [], evidence: true, matched: asked.has(name),
+          id: name,
+          dimension: 'attributes' as const,
+          heading: name,
+          dots: RATING_DOTS[profile.attributes[name].rating as AttributeRating],
+          sub: '',
+          bullets: [],
+          evidence: false,
+          matched: asked.has(name),
         }))
-        .sort((a, b) => Number(b.matched) - Number(a.matched));
-      byDefault = available.filter((i) => i.matched);
+        .sort((a, b) => RANK[profile.attributes[a.id].rating] - RANK[profile.attributes[b.id].rating]);
+      byDefault = available;
     } else {
       const all = entries[d].filter((e) => !hidden.has(e.id));
       const relevant = all.filter((e) => match.relevant.has(e.id));
       available = [...relevant, ...all.filter((e) => !match.relevant.has(e.id))].map((e) => itemFor(d, e, match.relevant.has(e.id)));
-      byDefault = ALWAYS_SHOWN.includes(d) ? available : available.filter((i) => i.matched);
+      byDefault = general || ALWAYS_SHOWN.includes(d) ? available : available.filter((i) => i.matched);
     }
     const cap = (list: CvItem[]) => list.slice(0, MAX_ITEMS[d] ?? 99);
     const items = choice === 'hide' ? [] : cap(choice === 'show' ? available : byDefault);
 
     if (items.length) {
-      sections.push({ dimension: d, heading: SECTION_HEADING[d], items, shownByChoice: choice === 'show' && byDefault.length === 0 });
+      sections.push({
+        dimension: d,
+        heading: SECTION_HEADING[d],
+        items,
+        shownByChoice: choice === 'show' && byDefault.length === 0,
+        moreCount: choice === 'show' ? 0 : Math.max(0, available.length - items.length),
+        inline: INLINE_SECTIONS.includes(d),
+        grid: d === 'attributes',
+      });
     } else {
       const total = d === 'attributes' ? ATTRIBUTES.filter((n) => profile.attributes[n]?.rating).length : profile.entries[d].length;
       hiddenSections.push({
         dimension: d,
         canShow: available.length > 0,
+        count: available.length,
         reason:
           choice === 'hide'
             ? 'Hidden by you'
@@ -297,7 +398,7 @@ export function planCv(version: CvVersion): CvPlan {
               : mode === 'verified' && d !== 'attributes' && entries[d].length === 0
                 ? 'No evidence-backed entries (Verified mode)'
                 : d === 'attributes' && available.length === 0
-                  ? 'Only self-rated so far; add a backed source'
+                  ? 'Nothing rated yet'
                   : 'Not relevant to this job',
       });
     }
@@ -306,7 +407,14 @@ export function planCv(version: CvVersion): CvPlan {
   const doc: CvDocument = {
     name: profile.basic.fullName,
     title: profile.basic.title || careerStageLabel(stage),
-    contact: [profile.basic.email, profile.basic.mobile, profile.basic.city, profile.basic.linkedin, profile.basic.portfolio].filter(Boolean),
+    // Every extra link (GitHub, websites, portfolios) is its own entry, so they all go on the links line.
+    contact: [
+      profile.basic.email,
+      profile.basic.mobile,
+      profile.basic.city,
+      profile.basic.linkedin,
+      ...linkUrls(profile.basic.portfolio),
+    ].filter(Boolean),
     summary: version.summaryOverride ?? buildSummary(version, match),
     sections,
   };
@@ -326,12 +434,19 @@ export function buildSummary(version: CvVersion, match: MatchResult): string {
   const months = totalExperienceMonths(entries.experience);
   const latest = [...entries.experience].sort((a, b) => (b.values.start ?? '').localeCompare(a.values.start ?? ''))[0];
 
-  const strengths = [...match.matched]
-    .filter((m) => m.term.kind !== 'attribute')
-    .sort((a, b) => Number(b.proven) - Number(a.proven) || Number(b.term.required) - Number(a.term.required))
-    .slice(0, 3)
-    .map((m) => m.term.term);
-  const certs = entries.certifications.filter((c) => match.relevant.has(c.id)).length;
+  // A general 3D CV has no job terms to match, so its strengths are the candidate's own top skills.
+  const general = isGeneralJob(job);
+  const strengths = general
+    ? entries.skills
+        .map((s) => s.values.name)
+        .filter(Boolean)
+        .slice(0, 3)
+    : [...match.matched]
+        .filter((m) => m.term.kind !== 'attribute')
+        .sort((a, b) => Number(b.proven) - Number(a.proven) || Number(b.term.required) - Number(a.term.required))
+        .slice(0, 3)
+        .map((m) => m.term.term);
+  const certs = general ? entries.certifications.length : entries.certifications.filter((c) => match.relevant.has(c.id)).length;
 
   const parts: string[] = [];
   let first = title;
@@ -339,7 +454,7 @@ export function buildSummary(version: CvVersion, match: MatchResult): string {
   if (months > 0 && latest) first += `${edu ? ' and' : ' with'} ${duration(months)} of experience, most recently as ${latest.values.title}`;
   parts.push(`${first}.`);
   if (strengths.length) parts.push(`Skilled in ${listJoin(strengths)}.`);
-  if (certs) parts.push(`Holds ${certs} relevant ${certs === 1 ? 'certification' : 'certifications'}.`);
+  if (certs) parts.push(`Holds ${certs} ${general ? '' : 'relevant '}${certs === 1 ? 'certification' : 'certifications'}.`);
   if (job.analysis.title) parts.push(`Seeking the ${job.analysis.title} role${job.analysis.company ? ` at ${job.analysis.company}` : ''}.`);
   return parts.join(' ');
 }
@@ -364,6 +479,29 @@ function withNoun(label: string, dimension: DimensionId): string {
   return l.includes(noun) || (noun === 'certification' && l.includes('certificate')) ? label : `${label} ${noun}`;
 }
 
+const ROLE_WORD =
+  /\b(manager|engineer|developer|designer|analyst|officer|assistant|executive|specialist|consultant|coordinator|administrator|accountant|teacher|lecturer|nurse|technician|intern|trainee|graduate|student|professional|associate|lead|director|supervisor|representative|agent|writer|editor|architect|scientist|researcher|programmer|tester|marketer|recruiter|clerk|operator|member|freelancer|entrepreneur|fresher|beginner|expert|veteran|candidate)s?\b/i;
+
+/**
+ * The sentence that introduces the candidate. A Professional Title can be a role ("Marketing Manager"),
+ * a stage ("Fresh graduate") or just a field of study ("Computer Science"), so it only follows "I am a"
+ * when it reads as a person; otherwise it is "a background in ...".
+ */
+export function introSentence(title: string, edu: { degree?: string; institution?: string } | undefined): string {
+  const t = title.trim();
+  const degree = edu?.degree?.trim();
+  const school = edu?.institution?.trim();
+  const holds = degree ? `a ${degree}${school ? ` from ${school}` : ''}` : '';
+  if (!t) return holds ? `I hold ${holds}.` : '';
+  if (ROLE_WORD.test(t)) {
+    const isStage = CAREER_STAGES.some((s) => s.label === t);
+    const word = isStage ? t.toLowerCase() : /^[A-Z][a-z]+(\s[a-z]+)*$/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+    const article = /^[aeiou]/i.test(word) ? 'an' : 'a';
+    return `I am ${article} ${word}${holds ? ` with ${holds}` : ''}.`;
+  }
+  return `I have a background in ${t}${holds ? ` and hold ${holds}` : ''}.`;
+}
+
 export function buildCoverLetter(plan: CvPlan): string {
   const { version, match, doc } = plan;
   const { job, profile } = version;
@@ -379,7 +517,7 @@ export function buildCoverLetter(plan: CvPlan): string {
 
   const lines: string[] = ['Dear Hiring Manager,', ''];
   lines.push(
-    `I am writing to apply for the ${role} position${company ? ` at ${company}` : ''}. I am a ${doc.title}${edu ? ` with a ${edu.values.degree} from ${edu.values.institution}` : ''}.`,
+    `I am writing to apply for the ${role} position${company ? ` at ${company}` : ''}. ${introSentence(doc.title, edu?.values)}`.trim(),
   );
   lines.push('');
   if (evidenced.length) {
@@ -398,12 +536,18 @@ export function buildCoverLetter(plan: CvPlan): string {
     );
     lines.push('');
   }
-  const attrs = match.matched.filter((m) => m.term.kind === 'attribute').slice(0, 2).map((m) => m.term.term.toLowerCase());
+  const attrs = match.matched
+    .filter((m) => m.term.kind === 'attribute')
+    .slice(0, 2)
+    .map((m) => m.term.term.toLowerCase());
   if (attrs.length) {
     lines.push(`I would also bring ${listJoin(attrs)} to your team.`);
     lines.push('');
   }
-  const growth = match.gaps.filter((g) => g.required && g.kind !== 'attribute').slice(0, 2).map((g) => g.term);
+  const growth = match.gaps
+    .filter((g) => g.required && g.kind !== 'attribute')
+    .slice(0, 2)
+    .map((g) => g.term);
   if (growth.length) {
     lines.push(`I am actively strengthening my ${listJoin(growth)} skills and would welcome the chance to keep growing in this role.`);
     lines.push('');
@@ -431,11 +575,14 @@ export interface ReadinessReport {
 
 export function buildReadiness(plan: CvPlan): ReadinessReport {
   const { match } = plan;
-  const strengths = [...match.matched].sort((a, b) => Number(b.proven) - Number(a.proven) || Number(b.term.required) - Number(a.term.required));
+  const strengths = [...match.matched].sort(
+    (a, b) => Number(b.proven) - Number(a.proven) || Number(b.term.required) - Number(a.term.required),
+  );
   const knowledgeToDevelop = match.gaps.filter((g) => g.kind === 'knowledge');
   const skillGaps = match.gaps.filter((g) => g.kind === 'skill' || g.kind === 'tool');
   const attributeGaps = match.gaps.filter((g) => g.kind === 'attribute');
-  const evidenceMissing = match.matched.filter((m) => !m.proven);
+  // Attributes are only rated, there is nothing to attach proof to, so a match shown only by an attribute is not asked for proof.
+  const evidenceMissing = match.matched.filter((m) => !m.proven && m.sources.some((s) => s.dimension !== 'attributes'));
 
   const developmentNotes = [
     ...[...knowledgeToDevelop, ...skillGaps]
@@ -445,12 +592,16 @@ export function buildReadiness(plan: CvPlan): ReadinessReport {
         (g) =>
           `${g.term} appears to be ${g.required ? 'an important' : 'a useful'} development area for this role. Strengthening it will improve your readiness.`,
       ),
-    ...attributeGaps.slice(0, 2).map((g) => `The role values ${g.term.toLowerCase()}. Rate it in Attribute Fitness and add an example that shows it.`),
+    ...attributeGaps
+      .slice(0, 2)
+      .map((g) => `The role values ${g.term.toLowerCase()}. Rate it in Attribute Fitness and add an example that shows it.`),
   ];
 
   const { experience, education } = match;
   if (!education.met && education.asked) {
-    developmentNotes.push(`The role asks for: ${education.asked}. Highlight related coursework and certifications to show equivalent preparation.`);
+    developmentNotes.push(
+      `The role asks for: ${education.asked}. Highlight related coursework and certifications to show equivalent preparation.`,
+    );
   }
 
   // Point at something the candidate actually did (a role, project, training…),
@@ -467,7 +618,7 @@ export function buildReadiness(plan: CvPlan): ReadinessReport {
     ...match.gaps
       .filter((g) => g.required && g.kind !== 'attribute')
       .slice(0, 2)
-      .map((g) => `Expect questions on ${g.term}. Prepare an honest answer about how you are building it.`),
+      .map((g) => `They may ask about ${g.term}, which is not in your profile yet. Be ready to say how you are learning it.`),
   ];
   if (experience.years && !experience.met) {
     interviewPoints.push(
@@ -502,4 +653,3 @@ export function safeFileName(...parts: string[]): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
 }
-

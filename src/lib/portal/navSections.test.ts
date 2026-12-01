@@ -152,12 +152,12 @@ describe("the OfferGuide entry is per-deployment", () => {
     );
   });
 
-  it("carries the launch sticker, and is the only entry that does", () => {
+  it("carries the launch sticker on Offer Guide and 3D CVs, and on no other entry", () => {
     expect(offerGuideEntries(OFFERGUIDE_SECTIONS)[0].badge).toBe("New");
-    expect(OFFERGUIDE_SECTIONS.filter((e) => e.badge)).toHaveLength(1);
+    expect(OFFERGUIDE_SECTIONS.filter((e) => e.badge).map((e) => e.label)).toEqual(["Offer Guide", "3D CVs"]);
     // The sticker is part of the entry, so hiding the entry hides the sticker —
     // the main portal never shows a "New" callout for a service it doesn't list.
-    expect(PORTAL_SECTIONS.filter((e) => e.badge)).toHaveLength(0);
+    expect(PORTAL_SECTIONS.filter((e) => e.badge).map((e) => e.label)).toEqual(["3D CVs"]);
   });
 
   // Defaulting to hidden is the safe direction: a forgotten flag on

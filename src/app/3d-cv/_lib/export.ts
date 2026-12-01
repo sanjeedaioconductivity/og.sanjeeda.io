@@ -1,4 +1,4 @@
-import type { CvDocument } from './cv';
+import { contactLines, type CvDocument } from './cv';
 
 /**
  * PDF and Word downloads, generated in the browser.
@@ -12,7 +12,7 @@ import type { CvDocument } from './cv';
  * lands, nothing else depends on the format.
  */
 
-function download(blob: Blob, fileName: string) {
+export function download(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -62,11 +62,47 @@ class PdfWriter {
     }
     this.y += gap;
   }
+  /** Text centred across the page (the CV header). */
+  centered(s: string, opts: { size?: number; bold?: boolean; gray?: boolean; gap?: number } = {}) {
+    const { size = 10, bold = false, gray = false, gap = 1.5 } = opts;
+    this.pdf.setFont('helvetica', bold ? 'bold' : 'normal');
+    this.pdf.setFontSize(size);
+    this.pdf.setTextColor(gray ? 90 : 20);
+    const lh = size * 0.42;
+    for (const line of this.pdf.splitTextToSize(s, this.width) as string[]) {
+      this.ensure(lh);
+      this.pdf.text(line, this.margin + this.width / 2, this.y + lh * 0.8, { align: 'center' });
+      this.y += lh;
+    }
+    this.y += gap;
+  }
+  /** Names with rating dots, three to a row (attributes). */
+  dotGrid(items: { name: string; dots: number }[], cols = 3) {
+    const colW = this.width / cols;
+    const lh = 5;
+    this.pdf.setFont('helvetica', 'normal');
+    this.pdf.setFontSize(9);
+    for (let i = 0; i < items.length; i += cols) {
+      this.ensure(lh);
+      items.slice(i, i + cols).forEach(({ name, dots }, c) => {
+        const x = this.margin + c * colW;
+        this.pdf.setTextColor(20);
+        this.pdf.text(name, x, this.y + lh * 0.7);
+        for (let d = 0; d < 5; d += 1) {
+          const shade = d < dots ? 40 : 200;
+          this.pdf.setFillColor(shade, shade, shade);
+          this.pdf.circle(x + colW - 14 + d * 2.4, this.y + lh * 0.55, 0.75, 'F');
+        }
+      });
+      this.y += lh;
+    }
+    this.y += 1.5;
+  }
   bullet(s: string) {
     this.pdf.setFont('helvetica', 'normal');
-    this.pdf.setFontSize(10);
+    this.pdf.setFontSize(9);
     const lines = this.pdf.splitTextToSize(s, this.width - 5) as string[];
-    const lh = 4.2;
+    const lh = 3.8;
     lines.forEach((line, i) => {
       this.ensure(lh);
       if (i === 0) this.pdf.text('•', this.margin + 1, this.y + lh * 0.8);
@@ -83,6 +119,37 @@ class PdfWriter {
     this.pdf.line(this.margin, this.y, this.margin + this.width, this.y);
     this.y += 3;
   }
+  /** A bold heading with a small link (or plain text, e.g. years) on the right of the same line. */
+  row(left: string, right: string, isLink = true) {
+    const lh = 10.5 * 0.42;
+    this.ensure(lh);
+    this.pdf.setFont('helvetica', 'bold');
+    this.pdf.setFontSize(10.5);
+    this.pdf.setTextColor(20);
+    this.pdf.text(left, this.margin, this.y + lh * 0.8);
+    this.pdf.setFont('helvetica', 'normal');
+    this.pdf.setFontSize(8.5);
+    if (isLink) {
+      this.pdf.setTextColor(30, 64, 175);
+      this.pdf.textWithLink(right, this.margin + this.width, this.y + lh * 0.8, { url: /^https?:/i.test(right) ? right : `https://${right}`, align: 'right' });
+    } else {
+      this.pdf.setFontSize(9.5);
+      this.pdf.setTextColor(90);
+      this.pdf.text(right, this.margin + this.width, this.y + lh * 0.8, { align: 'right' });
+    }
+    this.y += lh + 0.3;
+  }
+  /** A small grey line with text at both ends (issuer on the left, dates on the right). */
+  split(left: string, right: string) {
+    const lh = 9 * 0.42;
+    this.ensure(lh);
+    this.pdf.setFont('helvetica', 'normal');
+    this.pdf.setFontSize(8.5);
+    this.pdf.setTextColor(90);
+    this.pdf.text(left, this.margin, this.y + lh * 0.8);
+    this.pdf.text(right, this.margin + this.width, this.y + lh * 0.8, { align: 'right' });
+    this.y += lh + 0.8;
+  }
   space(h: number) {
     this.y += h;
   }
@@ -93,24 +160,49 @@ async function newPdf(): Promise<JsPdf> {
   return new jsPDF({ unit: 'mm', format: 'a4' });
 }
 
-export async function downloadCvPdf(doc: CvDocument, fileName: string) {
+async function writeCvPdf(doc: CvDocument): Promise<JsPdf> {
   const pdf = await newPdf();
   const w = new PdfWriter(pdf);
-  w.text(doc.name, { size: 18, bold: true, gap: 0.5 });
-  w.text(doc.title, { size: 11, gap: 0.5 });
-  w.text(doc.contact.join('  |  '), { size: 9, gray: true, gap: 2 });
+  const contact = contactLines(doc.contact);
+  w.centered(doc.name, { size: 18, bold: true, gap: 0.5 });
+  if (contact.details) w.centered(contact.details, { size: 9, gray: true, gap: 0.5 });
+  if (contact.links) w.centered(contact.links, { size: 9, gray: true, gap: 0.5 });
+  w.space(1.5);
   w.heading('Professional Summary');
-  w.text(doc.summary);
+  w.text(doc.summary, { size: 9 });
   for (const section of doc.sections) {
     w.heading(section.heading);
+    if (section.grid) {
+      w.dotGrid(section.items.map((i) => ({ name: i.heading, dots: i.dots ?? 0 })));
+      continue;
+    }
+    if (section.inline) {
+      w.text(section.items.map((i) => i.heading).join('  |  '), { size: 9, gap: 2 });
+      continue;
+    }
     for (const item of section.items) {
-      w.text(item.heading, { size: 10.5, bold: true, gap: 0.3 });
-      if (item.sub) w.text(item.sub, { size: 9.5, gray: true, gap: 0.8 });
+      if (item.link) w.row(item.heading, item.link);
+      else if (item.subRight) w.row(item.heading, item.subRight, false);
+      else w.text(item.heading, { size: 10.5, bold: true, gap: 0.3 });
+      if (item.sub && item.subEnd) w.split(item.sub, item.subEnd);
+      else if (item.sub || item.subEnd) w.text(item.sub || item.subEnd || '', { size: 8.5, gray: true, gap: 0.8 });
+      if (item.note) w.text(item.note, { size: 8, gray: true, gap: 0.8 });
+      if (item.intro) w.text(item.intro, { size: 9, gap: 0.8 });
       item.bullets.forEach((b) => w.bullet(b));
       w.space(1.5);
     }
   }
-  pdf.save(`${fileName}.pdf`);
+  return pdf;
+}
+
+export async function downloadCvPdf(doc: CvDocument, fileName: string) {
+  (await writeCvPdf(doc)).save(`${fileName}.pdf`);
+}
+
+/** The CV as a PDF file, for sharing. */
+export async function cvPdfFile(doc: CvDocument, fileName: string): Promise<File> {
+  const blob = (await writeCvPdf(doc)).output('blob');
+  return new File([blob], `${fileName}.pdf`, { type: 'application/pdf' });
 }
 
 export async function downloadLetterPdf(letter: string, fileName: string) {
@@ -137,30 +229,76 @@ function wordShell(title: string, body: string): string {
   h3 { font-size: 11pt; margin: 8pt 0 0; }
   p { margin: 0 0 6pt; }
   .muted { color: #555; font-size: 10pt; }
-  ul { margin: 2pt 0 6pt 16pt; padding: 0; }
+  ul { margin: 2pt 0 6pt 16pt; padding: 0; font-size: 9.5pt; }
 </style></head><body>${body}</body></html>`;
 }
 
-export function downloadCvWord(doc: CvDocument, fileName: string) {
+/** Attributes for Word: a three-column table of "Name ●●●●●". */
+function dotTable(items: { heading: string; dots?: number }[]): string {
+  const cell = (i: { heading: string; dots?: number }) =>
+    `<td style="padding:1pt 12pt 1pt 0;font-size:9.5pt">${esc(i.heading)} &nbsp;<span style="letter-spacing:1pt">${'●'.repeat(i.dots ?? 0)}<span style="color:#bbb">${'●'.repeat(5 - (i.dots ?? 0))}</span></span></td>`;
+  const rows: string[] = [];
+  for (let i = 0; i < items.length; i += 3) rows.push(`<tr>${items.slice(i, i + 3).map(cell).join('')}</tr>`);
+  return `<table style="border-collapse:collapse">${rows.join('')}</table>`;
+}
+
+function cvWordHtml(doc: CvDocument): string {
+  const contact = contactLines(doc.contact);
   const body = [
-    `<h1>${esc(doc.name)}</h1>`,
-    `<p>${esc(doc.title)}</p>`,
-    `<p class="muted">${esc(doc.contact.join('  |  '))}</p>`,
-    `<h2>Professional Summary</h2><p>${esc(doc.summary)}</p>`,
+    `<h1 style="text-align:center">${esc(doc.name)}</h1>`,
+    contact.details ? `<p class="muted" style="text-align:center;margin:0">${esc(contact.details)}</p>` : '',
+    contact.links ? `<p class="muted" style="text-align:center">${esc(contact.links)}</p>` : '',
+    `<h2>Professional Summary</h2><p style="font-size:9.5pt">${esc(doc.summary)}</p>`,
     ...doc.sections.map(
       (s) =>
         `<h2>${esc(s.heading)}</h2>` +
-        s.items
+        (s.inline ? `<p style="font-size:9.5pt">${s.items.map((i) => esc(i.heading)).join(' &nbsp;|&nbsp; ')}</p>` : '') +
+        (s.grid ? dotTable(s.items) : '') +
+        (s.inline || s.grid ? [] : s.items)
           .map(
             (i) =>
-              `<h3>${esc(i.heading)}</h3>` +
-              (i.sub ? `<p class="muted">${esc(i.sub)}</p>` : '') +
+              `<h3>${esc(i.heading)}${i.link ? ` &nbsp;<a href="${esc(/^https?:/i.test(i.link) ? i.link : `https://${i.link}`)}" style="font-weight:normal;font-size:9pt">${esc(i.link)}</a>` : ''}${i.subRight ? ` <span style="font-weight:normal;font-size:9.5pt;color:#555">&nbsp;&nbsp;${esc(i.subRight)}</span>` : ''}</h3>` +
+              (i.sub || i.subEnd
+                ? `<p class="muted" style="font-size:9pt">${esc(i.sub)}${i.subEnd ? `${i.sub ? ' &nbsp;&nbsp;' : ''}${esc(i.subEnd)}` : ''}</p>`
+                : '') +
+              (i.note ? `<p class="muted" style="font-size:8.5pt">${esc(i.note)}</p>` : '') +
+              (i.intro ? `<p style="font-size:9.5pt">${esc(i.intro)}</p>` : '') +
               (i.bullets.length ? `<ul>${i.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''),
           )
           .join(''),
     ),
   ].join('\n');
-  download(new Blob(['﻿', wordShell(doc.name, body)], { type: 'application/msword' }), `${fileName}.doc`);
+  return wordShell(doc.name, body);
+}
+
+/** A byte-order mark first, so Word reads the file as UTF-8. */
+const BOM = '﻿';
+
+export function downloadCvWord(doc: CvDocument, fileName: string) {
+  download(new Blob([BOM, cvWordHtml(doc)], { type: 'application/msword' }), `${fileName}.doc`);
+}
+
+/** The CV as a Word file, for sharing. */
+export function cvWordFile(doc: CvDocument, fileName: string): File {
+  return new File([BOM, cvWordHtml(doc)], `${fileName}.doc`, { type: 'application/msword' });
+}
+
+/**
+ * Opens the device's share sheet with the file (WhatsApp, email, Drive …) where the
+ * browser can share files; otherwise downloads it.
+ */
+export async function shareOrDownload(file: File, title: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
+  if (nav.canShare?.({ files: [file] })) {
+    try {
+      await nav.share({ files: [file], title });
+      return 'shared';
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled';
+    }
+  }
+  download(file, file.name);
+  return 'downloaded';
 }
 
 export function downloadLetterWord(letter: string, fileName: string) {

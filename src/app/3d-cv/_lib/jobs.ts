@@ -31,11 +31,25 @@ export interface JobAnalysis {
 
 export interface JobDescription {
   id: string;
-  source: 'paste' | 'file' | 'link' | 'saved';
+  /** 'general': no job description; the 3D CV of the whole profile. */
+  source: 'paste' | 'file' | 'link' | 'saved' | 'general';
   link?: string;
   text: string;
   analysis: JobAnalysis;
 }
+
+/**
+ * The "job" of a general 3D CV: none. Any candidate can make one at any time, with no
+ * job description and no completion level; it shows everything in their profile.
+ */
+export const GENERAL_JOB: JobDescription = {
+  id: 'general',
+  source: 'general',
+  text: '',
+  analysis: { title: '', company: '', terms: [], education: null, experienceYears: null, responsibilities: [] },
+};
+
+export const isGeneralJob = (job: JobDescription) => job.source === 'general';
 
 type DictEntry = [term: string, kind: TermKind, aliases: string[]];
 

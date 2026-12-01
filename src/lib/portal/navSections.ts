@@ -151,6 +151,7 @@ const SERVICE_SECTIONS: readonly NavEntry[] = [
     icon: Layers3,
     group: "services",
     permission: "offerguide.wizard.use",
+    badge: "New",
   },
   {
     label: "Professional Growth Program",

@@ -12,10 +12,10 @@ import {
 /**
  * Prototype sample data — the candidate shown in the design mockups.
  *
- * Phase 1 has no backend or AI: "extracting" an uploaded CV loads this profile
- * instead of parsing the file. The email and phone are deliberately fake
- * (example.com, a 0000 number) so the prototype never shows a real person's
- * contact details.
+ * Loaded only when someone asks for it with "Load sample data". It is made up
+ * and has nothing to do with any uploaded CV. The email and phone are deliberately
+ * fake (example.com, a 0000 number) so it never shows a real person's contact
+ * details.
  */
 
 export const SAMPLE_BASIC_PROFILE = {
@@ -110,6 +110,25 @@ export function sampleExtracted(): { entries: EntriesByDimension; attributes: At
       'Professional Integrity': { rating: 'High', source: 'Self-reflection' },
     },
   };
+}
+
+const valuesKey = (values: Record<string, string>) => JSON.stringify(Object.entries(values).sort(([a], [b]) => a.localeCompare(b)));
+
+/**
+ * Recognised by content, not by a label: profiles saved before this check existed
+ * hold sample entries with no marker, and those must be recognisable too.
+ */
+export function isSampleEntry(dimension: ListDimensionId, entry: Entry): boolean {
+  const samples = [...sampleExtracted().entries[dimension], ...sampleExtras(dimension)];
+  return samples.some((s) => valuesKey(s.values) === valuesKey(entry.values));
+}
+
+export function hasSampleData(entries: EntriesByDimension): boolean {
+  return (Object.keys(entries) as ListDimensionId[]).some((d) => entries[d].some((e) => isSampleEntry(d, e)));
+}
+
+export function isSampleAttributes(attributes: Attributes): boolean {
+  return JSON.stringify(attributes) === JSON.stringify(sampleExtracted().attributes);
 }
 
 export function sampleExtras(dimension: ListDimensionId): Entry[] {

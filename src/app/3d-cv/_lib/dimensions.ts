@@ -41,19 +41,21 @@ export const DIMENSIONS: Record<DimensionId, { label: string; blurb: string }> =
   exposure: { label: 'Exposure', blurb: 'Industries, clients, systems and contexts you have worked in.' },
 };
 
+/**
+ * The order of the nine dimensions everywhere: the dashboard, the dimension icons,
+ * the "Step X of 9" counter, Save and Continue, and the sections of a generated CV.
+ * One order for every career stage, as set by the product owner.
+ */
+export const DIMENSION_ORDER: DimensionId[] = [
+  'skills', 'knowledge', 'exposure', 'experience', 'projects',
+  'attributes', 'education', 'certifications', 'trainings',
+];
+
+/** Kept per stage so stages can differ again later; today they all use DIMENSION_ORDER. */
 export const STAGE_ORDER: Record<CareerStage, DimensionId[]> = {
-  junior: [
-    'knowledge', 'skills', 'projects', 'education', 'certifications',
-    'trainings', 'attributes', 'experience', 'exposure',
-  ],
-  mid: [
-    'experience', 'exposure', 'projects', 'education', 'certifications',
-    'attributes', 'knowledge', 'skills', 'trainings',
-  ],
-  senior: [
-    'exposure', 'projects', 'experience', 'attributes', 'knowledge',
-    'skills', 'trainings', 'education', 'certifications',
-  ],
+  junior: DIMENSION_ORDER,
+  mid: DIMENSION_ORDER,
+  senior: DIMENSION_ORDER,
 };
 
 /** Minimum profile completion before a CV can be generated (concept §11). */
@@ -66,7 +68,7 @@ export type DimensionStatus = 'good' | 'review' | 'missing';
  * badge and the completion ring can never disagree.
  */
 export function statusFromScore(score: number): DimensionStatus {
-  if (score >= 80) return 'good';
+  if (score >= 100) return 'good';
   if (score > 0) return 'review';
   return 'missing';
 }

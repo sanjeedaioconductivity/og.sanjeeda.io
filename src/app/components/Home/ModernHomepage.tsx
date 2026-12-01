@@ -5,27 +5,28 @@ import {
   TrendingUp,
 } from "lucide-react";
 import ModernServices from "./ModernServices";
+import CC26Banner from "./CC26Banner";
 
 const journey = [
   {
     number: "01",
     title: "Understand yourself",
     description:
-      "Start with your personality, strengths and readiness—not a generic list of careers.",
+      "Take the Khudi Assessment to see your personality, DISC style and intelligences, and the careers that fit you best.",
     icon: Compass,
   },
   {
     number: "02",
     title: "Build your advantage",
     description:
-      "Shape a stronger profile through practical tools, mentoring and professional development.",
+      "Build a 3D CV across nine career dimensions, tailored to each job and checked for readiness before you apply.",
     icon: Layers3,
   },
   {
     number: "03",
     title: "Choose with confidence",
     description:
-      "Compare opportunities clearly and make the next move with evidence, not guesswork.",
+      "Use Offer Guide to compare every offer side by side and see which one fits your priorities best.",
     icon: TrendingUp,
   },
 ];
@@ -35,6 +36,8 @@ export default function ModernHomepage() {
     <main className="overflow-hidden text-brand-ink dark:text-white">
    
       <ModernServices/>
+
+      <CC26Banner />
 
       <section
         id="career-pathway"
