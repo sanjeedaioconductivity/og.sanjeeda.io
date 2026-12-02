@@ -113,8 +113,7 @@ export default function ModernHomepage() {
         <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-10 sm:px-5 lg:grid-cols-[3fr_5fr] lg:gap-10 lg:px-8">
           
           <div>
-            <h2 className="-mt-10 
-            playful:text-4xl font-black tracking-[-0.04em] sm:text-5xl
+            <h2 className="-mt-10 text-4xl font-black tracking-[-0.04em] sm:text-5xl
              playful:text-white">
               Offer Guide
             </h2>
