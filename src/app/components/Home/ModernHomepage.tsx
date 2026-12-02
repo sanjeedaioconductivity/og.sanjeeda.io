@@ -57,7 +57,7 @@ export default function ModernHomepage() {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-white ">
                 One connected journey
               </p>
-              <h3 className="mt-3 text-xl font-black tracking-[-0.03em] sm:text-2xl lg:text-3xl">
+              <h3 className="mt-3 text-2xl font-black tracking-[-0.03em] sm:text-2xl lg:text-3xl">
                 From uncertainty to your next move.
               </h3>
             </div>
@@ -66,7 +66,7 @@ export default function ModernHomepage() {
 
           <div className="relative mt-14 grid gap-5 md:grid-cols-3 lg:mt-18 ">
             <div className="absolute  left-[16%] right-[16%] top-10 hidden border-t border-dashed border-brand-blue/25 md:block" />
-            {journey.map(({ number, title, description, icon: Icon }) => (
+            {journey.map(({ number, title, description }) => (
               <article
                 key={number}
                 className="relative overflow-hidden rounded-[20px]
@@ -78,13 +78,7 @@ export default function ModernHomepage() {
                   <div className="absolute -right-5 -bottom-5 h-16 w-16 rounded-full bg-brand-paper" />
                 </div>
 
-                <div className="relative z-10 flex items-center justify-between">
-                  <span className="text-sm font-black tracking-[0.16em] text-white">
-                    {number}
-                  </span>
-                </div>
-
-                <h3 className="relative z-10 mt-5 text-xl font-black text-[#e1edef] tracking-[-0.025em] sm:text-2xl">
+                <h3 className="relative z-10 text-2xl font-black text-[#e1edef] tracking-[-0.025em] sm:text-2xl">
                   {title}
                 </h3>
                 <p className="relative z-10 mt-2 text-sm text-[#e1edef] dark:text-white/60">
