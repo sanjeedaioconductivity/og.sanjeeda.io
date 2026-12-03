@@ -5,7 +5,6 @@ import {
   TrendingUp,
 } from "lucide-react";
 import ModernServices from "./ModernServices";
-import CC26Banner from "./CC26Banner";
 
 const journey = [
   {
@@ -37,7 +36,6 @@ export default function ModernHomepage() {
    
       <ModernServices/>
 
-      <CC26Banner />
 
       <section
         id="career-pathway"

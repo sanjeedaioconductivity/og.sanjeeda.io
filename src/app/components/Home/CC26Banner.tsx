@@ -16,6 +16,17 @@ import {
 // CC26 — Career Conference 2026 (Bahria University Karachi, 7–9 Dec 2026).
 // Registration link is the one encoded in the poster's QR code.
 const REGISTER_URL = "https://goi.to/9pmefq6s";
+const INSTAGRAM_URL = "https://www.instagram.com/nationalcareerconference/";
+
+function InstagramIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <rect x="2" y="2" width="20" height="20" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
 const tracks = [
   {
@@ -73,27 +84,36 @@ export default function CC26Banner() {
     <section
       id="cc26"
       aria-labelledby="cc26-heading"
-      className="relative bg-[#f4f7fc] pt-8 pb-8 sm:pt-10 sm:pb-20"
+      className="relative bg-white"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <div className="relative overflow-hidden rounded-[22px] bg-white shadow-[0_18px_50px_rgba(11,22,63,0.10)] ring-1 ring-[#0b1640]/5">
+      <div className="w-full">
+        <div className="relative overflow-hidden bg-white">
           {/* Red/blue accent bar */}
           <div className="h-1.5 bg-gradient-to-r from-[#1d3fbf] via-white to-[#e8202a]" />
 
           {/* Dotted face artwork from the poster */}
-          <div className="pointer-events-none absolute bottom-0 right-0 top-1.5 hidden w-[150px] md:block lg:w-[180px]">
+          <div className="pointer-events-none absolute bottom-0 right-0 top-1.5 hidden w-[200px] md:block lg:w-[260px]">
             <Image
               src="/events/cc26-face.png"
               alt=""
               fill
-              sizes="180px"
+              sizes="260px"
               className="object-cover object-[left_30%]"
             />
           </div>
 
-          <div className="relative p-5 sm:p-7 md:pr-[170px] lg:pr-[200px]">
+          <div className="relative px-5 py-8 sm:px-10 sm:py-10 md:pr-[220px] lg:px-16 lg:pr-[290px]">
             {/* Title + register */}
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+              <div className="flex items-center gap-4 sm:gap-6">
+                <Image
+                  src="/events/cc26-logo-aimagine.png"
+                  alt="AImagine x BUAA — Ideas into impact"
+                  width={513}
+                  height={600}
+                  priority
+                  className="h-24 w-auto shrink-0 sm:h-32"
+                />
               <div>
                 <div className="flex items-center gap-2.5">
                   <span className="text-xl font-black tracking-[-0.04em] text-[#0b1640]">
@@ -122,29 +142,9 @@ export default function CC26Banner() {
                 </p>
 
               </div>
-
-              <div className="flex shrink-0 items-center gap-4">
-                <a
-                  href={REGISTER_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Scan to register for CC26"
-                  className="flex items-center gap-2.5"
-                >
-                  <Image
-                    src="/events/cc26-qr.png"
-                    alt="QR code to register for CC26"
-                    width={64}
-                    height={64}
-                    className="rounded border-2 border-[#0b1640] p-0.5"
-                  />
-                  <span className="text-sm font-black italic uppercase leading-tight text-[#0b1640]">
-                    Register
-                    <br />
-                    Now
-                  </span>
-                </a>
               </div>
+
+   
             </div>
 
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-8">
@@ -210,7 +210,7 @@ export default function CC26Banner() {
           </div>
 
           {/* Partners — transparent logos */}
-          <div className="relative flex flex-wrap items-end justify-center gap-x-8 gap-y-4 border-t border-[#0b1640]/10 px-5 py-4 md:pr-[170px] lg:justify-start lg:pr-[200px] sm:px-7">
+          <div className="relative flex flex-wrap items-end justify-center gap-x-8 gap-y-4 border-t border-[#0b1640]/10 px-5 py-5 sm:px-10 md:pr-[220px] lg:justify-start lg:px-16 lg:pr-[290px]">
             {partnerGroups.map((group) => (
               <div key={group.label} className="flex flex-col items-center gap-1.5">
                 <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0b1640]/60">

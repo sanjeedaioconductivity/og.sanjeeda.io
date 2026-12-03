@@ -26,6 +26,21 @@ function NavBadge({ children }: { children: string }) {
 }
 
 /**
+ * Event wordmarks like "CC26" render as the event logo does: the letters in
+ * the link colour and the year digits in brand red. Any other label is plain.
+ */
+function NavLabel({ label }: { label: string }) {
+  const match = /^([A-Za-z]+)(\d+)$/.exec(label);
+  if (!match || label !== "CC26") return <>{label}</>;
+  return (
+    <span className="font-black tracking-[-0.02em]">
+      {match[1]}
+      <span className="text-[#e8202a]">{match[2]}</span>
+    </span>
+  );
+}
+
+/**
  * Sprint 9: the two hardcoded arrays that used to live here (`mainLinks` and
  * `serviceLinks`) moved to `lib/portal/navSections.ts`, where each entry names
  * the permission it needs. This component now renders whatever survives
@@ -155,7 +170,7 @@ export default function ModernHeader() {
                 href={href}
                 className="inline-flex h-11 items-center rounded-full px-4 text-sm font-bold text-brand-ink transition hover:bg-brand-ink/5 playful:hover:bg-brand-accent-soft dark:text-white dark:hover:bg-white/10"
               >
-                {label}
+                <NavLabel label={label} />
                 {badge && <NavBadge>{badge}</NavBadge>}
               </Link>
             ))}
@@ -286,7 +301,7 @@ export default function ModernHeader() {
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-blue-soft text-brand-blue dark:bg-white/10 dark:text-brand-blue-bright">
                 <Icon size={17} />
               </span>
-              {label}
+              <NavLabel label={label} />
               {badge && <NavBadge>{badge}</NavBadge>}
             </Link>
           ))}
