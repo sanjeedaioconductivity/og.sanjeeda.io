@@ -45,7 +45,7 @@ describe("three tiers render correctly", () => {
       [
         "3D CVs",
         "Blogs",
-        "CC26",
+        "National Career Conference",
         "Khudi Assessment",
         "Offer Calculator",
         "Professional Growth Program",

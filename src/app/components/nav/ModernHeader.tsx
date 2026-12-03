@@ -82,7 +82,11 @@ export default function ModernHeader() {
   // identity resolves — never the reverse, so a guest cannot glimpse a
   // higher-tier link. See AuthProvider's header comment.
   const visible = usePermissionFilter(NAV_SECTIONS);
-  const mainLinks = navEntriesInGroup(visible, "explore");
+  const exploreLinks = navEntriesInGroup(visible, "explore");
+  // The conference link leads the bar, ahead of the Services dropdown.
+  const isFeatured = (href: string) => href === "/nationalcareerconference";
+  const featuredLinks = exploreLinks.filter((e) => isFeatured(e.href));
+  const mainLinks = exploreLinks.filter((e) => !isFeatured(e.href));
   const serviceLinks = navEntriesInGroup(visible, "services");
   const accountLinks = isPgpPortal ? [] : navEntriesInGroup(visible, "account");
 
@@ -130,6 +134,17 @@ export default function ModernHeader() {
           </div>
 
           <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+            {featuredLinks.map(({ label, href, badge }) => (
+              <Link
+                key={label}
+                href={href}
+                className="inline-flex h-11 items-center rounded-full px-4 text-sm font-bold text-brand-ink transition hover:bg-brand-ink/5 playful:hover:bg-brand-accent-soft dark:text-white dark:hover:bg-white/10"
+              >
+                <NavLabel label={label} />
+                {badge && <NavBadge>{badge}</NavBadge>}
+              </Link>
+            ))}
+
             <div className="relative">
               <button
                 type="button"
@@ -291,7 +306,7 @@ export default function ModernHeader() {
           <p className="px-3 pb-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
             Explore
           </p>
-          {mainLinks.map(({ label, href, icon: Icon, badge }) => (
+          {[...featuredLinks, ...mainLinks].map(({ label, href, icon: Icon, badge }) => (
             <Link
               key={label}
               href={href}

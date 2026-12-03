@@ -130,7 +130,7 @@ export default function ModernServices() {
         >
           {services.map((service) => {
             const card = (
-              <article className="mx-auto flex w-full flex-col">
+              <article className="mx-auto flex h-full w-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_18px_40px_rgba(11,22,63,0.25)]">
                 <div className="relative aspect-[3/2] w-full overflow-hidden bg-white/5">
                   <Image
                     src={service.image}
@@ -141,11 +141,11 @@ export default function ModernServices() {
                   />
                 </div>
 
-                <div className="pt-4">
-                  <p className="mb-1 text-[10px] font-black uppercase tracking-[0.16em] text-brand-ink playful:text-brand-accent">
+                <div className="px-4 pb-4 pt-3">
+                  <p className="mb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#1d3fbf]/70 playful:text-brand-accent">
                     {service.eyebrow}
                   </p>
-                  <h3 className="mb-1 text-base font-black tracking-[-0.02em] text-white underline-offset-4 group-hover:underline playful:text-pink">
+                  <h3 className="mb-1 text-base font-black tracking-[-0.02em] text-[#1d3fbf] underline-offset-4 group-hover:underline playful:text-pink">
                     {service.name}
                   </h3>
                  </div>

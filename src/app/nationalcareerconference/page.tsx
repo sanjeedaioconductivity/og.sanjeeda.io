@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
-  Briefcase,
-  CalendarDays,
-  Compass,
   Cpu,
-  GraduationCap,
-  Handshake,
   Lightbulb,
-  MapPin,
   MessagesSquare,
   Mic,
-  Target,
   Ticket,
-  Users,
 } from "lucide-react";
 import CC26Banner from "../components/Home/CC26Banner";
+import CC26WhoWhy from "./CC26WhoWhy";
 
 // CC26 — Career Conference 2026 (Bahria University Karachi, 7–9 Dec 2026).
 // Content is taken from the conference's Instagram (@nationalcareerconference).
@@ -48,19 +41,6 @@ const programme = [
     description: "Solutions, prototypes and viable ideas, including AI-focused student projects.",
     icon: Lightbulb,
   },
-];
-
-const whoFor = [
-  { who: "Students", line: "Choose the right path", icon: GraduationCap },
-  { who: "Parents", line: "Guide your child's future", icon: Users },
-  { who: "Professionals", line: "Stay relevant with AI", icon: Briefcase },
-];
-
-const whyAttend = [
-  { text: "New career paths", icon: Compass },
-  { text: "AI across industries", icon: Cpu },
-  { text: "Meet industry experts", icon: Handshake },
-  { text: "Career guidance", icon: Target },
 ];
 
 type Speaker = {
@@ -223,42 +203,7 @@ export default function CC26Page() {
  
 
       {/* Who it's for + why attend */}
-      <section className="relative bg-white py-10 sm:py-12">
-        <div className="relative mx-auto grid max-w-[1200px] gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#e8202a]">Who it&apos;s for</p>
-            <h2 className="mt-1 text-2xl font-black tracking-[-0.03em]">Every stage of a career</h2>
-            <ul className="mt-5 grid grid-cols-3 gap-3">
-              {whoFor.map(({ who, line, icon: Icon }) => (
-                <li key={who} className="text-center">
-                  <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#eef2f9] text-[#1d3fbf] ring-1 ring-[#0b1640]/10">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <p className="mt-2 text-sm font-black">{who}</p>
-                  <p className="text-[11px] leading-snug text-[#0b1640]/65 sm:text-xs">{line}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[#e8202a]">Why attend</p>
-            <h2 className="mt-1 text-2xl font-black tracking-[-0.03em]">Three days. Real direction.</h2>
-            <ul className="mt-5 grid grid-cols-2 gap-2.5">
-              {whyAttend.map(({ text, icon: Icon }) => (
-                <li
-                  key={text}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#0b1640]/10 bg-[#f4f7fc] px-3 py-2.5 text-sm font-semibold"
-                >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#e8202a] text-white">
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
-                  {text}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <CC26WhoWhy />
 
       {/* Speakers */}
       <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8">
