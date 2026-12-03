@@ -79,15 +79,15 @@ const partnerGroups: { label: string; logos: PartnerLogo[] }[] = [
   {
     label: "In collaboration with",
     logos: [
-      { src: "/events/cc26-collab-bahria.png", alt: "Bahria University", w: 437, h: 488, cls: "h-16 sm:h-20", px: 100 },
-      { src: "/events/cc26-collab-buaa.png", alt: "Bahria University Alumni Association", w: 323, h: 319, cls: "h-16 sm:h-20", px: 120 },
-      { src: "/events/cc26-collab-conductivity.png", alt: "Conductivity", w: 421, h: 58, cls: "h-7 sm:h-9", px: 50 },
+      { src: "/events/cc26-collab-bahria.png", alt: "Bahria University", w: 437, h: 488, cls: "h-16 sm:h-20", px: 100, href: "https://bahria.edu.pk/Home/Campus?campus=karachi" },
+      { src: "/events/cc26-collab-buaa.png", alt: "Bahria University Alumni Association", w: 323, h: 319, cls: "h-16 sm:h-20", px: 120, href: "https://www.bahria.edu.pk/alumni" },
+      { src: "/events/cc26-collab-conductivity.png", alt: "Conductivity", w: 421, h: 58, cls: "h-7 sm:h-9", px: 50, href: "https://conductivity.com.pk" },
     ],
   },
   {
     label: "Creative Partner",
     logos: [
-      { src: "/events/cc26-logo-saniya-imtiaz.png", alt: "Saniya Imtiaz", w: 486, h: 486, cls: "h-24 sm:h-28", px: 100 },
+      { src: "/events/cc26-logo-saniya-imtiaz.png", alt: "Saniya Imtiaz", w: 486, h: 486, cls: "h-24 sm:h-28", px: 100, href: "https://www.saniyaimtiaz.com/" },
     ],
   },
   {
