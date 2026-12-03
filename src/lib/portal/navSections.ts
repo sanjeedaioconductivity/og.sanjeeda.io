@@ -105,7 +105,7 @@ const EXPLORE_SECTIONS: readonly NavEntry[] = [
     // CC26 — Career Conference 2026 (7–9 Dec 2026, Bahria University Karachi).
     // Shown on both domains. Remove this entry once the event is over.
     label: "CC26",
-    href: "/cc26",
+    href: "/nationalcareerconference",
     icon: CalendarDays,
     group: "explore",
     permission: "offerguide.wizard.use",

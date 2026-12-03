@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
       { source: "/mentor", destination: "/pgp-access?role=mentor", permanent: true },
       // The offer calculator was renamed Offer Letter and moved off its old path.
       { source: "/FinancialOffer", destination: "/offer-letter", permanent: true },
+      // The CC26 event page moved to a descriptive path.
+      { source: "/cc26", destination: "/nationalcareerconference", permanent: true },
     ];
   },
 };

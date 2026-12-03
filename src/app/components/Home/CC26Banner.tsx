@@ -107,12 +107,12 @@ export default function CC26Banner() {
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
               <div className="flex items-center gap-4 sm:gap-6">
                 <Image
-                  src="/events/cc26-logo-aimagine.png"
-                  alt="AImagine x BUAA — Ideas into impact"
-                  width={513}
-                  height={600}
+                  src="/events/ncc-logo.png"
+                  alt="National Conference on Careers"
+                  width={900}
+                  height={437}
                   priority
-                  className="h-24 w-auto shrink-0 sm:h-32"
+                  className="h-16 w-auto shrink-0 sm:h-24"
                 />
               <div>
                 <div className="flex items-center gap-2.5">
