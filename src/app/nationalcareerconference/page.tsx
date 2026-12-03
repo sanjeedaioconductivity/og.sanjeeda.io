@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import CC26Banner from "../components/Home/CC26Banner";
 import CC26WhoWhy from "./CC26WhoWhy";
+import CC26Ideas from "./CC26Ideas";
 
 // CC26 — Career Conference 2026 (Bahria University Karachi, 7–9 Dec 2026).
 // Content is taken from the conference's Instagram (@nationalcareerconference).
@@ -204,6 +205,9 @@ export default function CC26Page() {
 
       {/* Who it's for + why attend */}
       <CC26WhoWhy />
+
+      {/* Ideas Exhibition — student prototypes */}
+      <CC26Ideas />
 
       {/* Speakers */}
       <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8">
