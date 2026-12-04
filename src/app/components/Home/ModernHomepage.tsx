@@ -135,19 +135,19 @@ export default function ModernHomepage() {
       <section className="relative 
       playful-dark:bg-brand-ink 
       playful:bg-muted-foreground
-      overflow-hidden bg-brand-sky py-20 text-white transition-colors sm:py-24 lg:py-14 
+      overflow-hidden bg-[#f5f8ff] py-20 text-[#0b1640] transition-colors sm:py-24 lg:py-14 
       dark:bg-[#1c87b5] dark:text-white">
         {/* Red + white blurred circle decorations */}
         
       <div className="pointer-events-none absolute inset-0 opacity-70 ">
-        <div className="absolute -left-28 top-10 h-72 w-72 rounded-full bg-[#ff0228] playful:bg-[#e7d0d4] blur-5xl" />
-        <div className="absolute -right-44 bottom-5 h-80 w-80 rounded-full bg-[#ffffff] blur-5xl" />
+        <div className="absolute -left-28 top-10 h-72 w-72 rounded-full bg-[#e8202a]/10 playful:bg-[#e7d0d4] blur-3xl" />
+        <div className="absolute -right-44 bottom-5 h-80 w-80 rounded-full bg-[#1d3fbf]/10 blur-3xl" />
       </div>
 
         <div className="relative mx-auto grid max-w-[1500px] items-center gap-10 px-10 sm:px-5 lg:grid-cols-[3fr_5fr] lg:gap-10 lg:px-8">
           
           <div>
-            <h2 className="-mt-10 text-4xl font-black tracking-[-0.04em] sm:text-5xl
+            <h2 className="-mt-10 text-4xl font-black tracking-[-0.04em] text-[#0b1640] sm:text-5xl dark:text-white
              playful:text-white">
               Offer Guide
             </h2>
@@ -164,8 +164,8 @@ export default function ModernHomepage() {
                 "Get decision guidance A fit score across seven categories",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2 text-sm font-sans
-                  text-white playful:text-white sm:text-lg dark:text-white/85">
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent">
+                  text-[#0b1640]/80 playful:text-white sm:text-lg dark:text-white/85">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-white">
                     <Check size={14} strokeWidth={3} />
                   </span>
                   {item}
@@ -176,8 +176,8 @@ export default function ModernHomepage() {
           </div>
 
           <div className="relative">
-            <div className="absolute -inset-4 rounded-[36px] bg-gradient-to-br from-brand-blue/50 to-brand-accent/35 blur-2xl" />
-            <div className="relative overflow-hidden rounded-[30px]  p-2 shadow-2xl dark:border-white/15 dark:bg-black/20">
+            <div className="absolute -inset-4 rounded-[36px] bg-gradient-to-br from-brand-blue/15 to-brand-accent/10 blur-2xl" />
+            <div className="relative overflow-hidden rounded-[30px] bg-white p-2 shadow-xl ring-1 ring-[#0b1640]/5 dark:border-white/15 dark:bg-black/20">
               <video
                 src="/offerguide-explainer.mp4"
                 poster="/offerguide-explainer-poster.jpg"

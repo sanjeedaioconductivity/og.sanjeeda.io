@@ -1,6 +1,7 @@
 import { Briefcase, GraduationCap, Users } from "lucide-react";
+import CC26Countdown from "./CC26Register";
 
-// CC26 page — "Who it's for" section. Minimal: one row, outline icons, no cards,
+// CC26 page — countdown + "Who it's for" in one gradient band. Minimal: one row, outline icons, no cards,
 // on a soft red → purple → blue blurred gradient (CSS, no image file).
 const whoFor = [
   { who: "Students", line: "Choose the right path", icon: GraduationCap },
@@ -15,7 +16,14 @@ export default function CC26WhoWhy() {
       <div className="pointer-events-none absolute -left-20 bottom-0 h-64 w-64 rounded-full bg-[#ff2d4a]/40 blur-3xl" />
       <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-[#19b3e6]/40 blur-3xl" />
 
-      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
+      <div className="relative mx-auto max-w-[1200px] px-5 pt-7 sm:px-8">
+        <CC26Countdown />
+      </div>
+      <div className="relative mx-auto max-w-[1200px] px-5 sm:px-8">
+        <div className="mt-6 h-px bg-white/25" />
+      </div>
+
+      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-6 px-5 pb-10 pt-7 sm:px-8 md:flex-row md:items-center md:justify-between">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/80">Who it&apos;s for</p>
           <h2 className="mt-1 text-xl font-black tracking-[-0.02em] sm:text-2xl">Every stage of a career</h2>

@@ -143,12 +143,12 @@ export default function CC26Banner() {
                   </span>
                   Career Conference 2026
                 </p>
-                <h2
+                <h1
                   id="cc26-heading"
                   className="text-xl font-black italic leading-tight tracking-[-0.03em] text-[#0b1640] sm:text-3xl"
                 >
                   Human-AI <span className="text-[#e8202a]">Futures</span>
-                </h2>
+                </h1>
                 <p className="mt-0.5 text-xs font-bold tracking-[0.04em] text-[#0b1640]/70 sm:text-sm">
                   AI <span className="text-[#e8202a]">•</span> Careers <span className="text-[#e8202a]">•</span> Future Tech
                 </p>

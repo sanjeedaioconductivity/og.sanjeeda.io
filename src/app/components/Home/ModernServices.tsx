@@ -86,12 +86,12 @@ export default function ModernServices() {
               <span className="h-px w-8 bg-[#fbfafa] playful:bg-brand-accent" />
               Explore our services
             </p>
-            <h2
+            <h1
               id="services-heading"
               className="text-lg font-black tracking-[-0.04em] text-white playful:text-pinkShades-600 sm:text-5xl lg:text-4xl"
             >
               Support for every turn in your career.
-            </h2>
+            </h1>
           </div>
 
           <div className="flex items-center gap-3">
@@ -142,10 +142,10 @@ export default function ModernServices() {
                 </div>
 
                 <div className="px-4 pb-4 pt-3">
-                  <p className="mb-1 text-[10px] font-black uppercase tracking-[0.16em] text-[#1d3fbf]/70 playful:text-brand-accent">
+                  <p className="mb-1 text-[10px] font-black uppercase tracking-[0.16em] text-black/60 playful:text-brand-accent">
                     {service.eyebrow}
                   </p>
-                  <h3 className="mb-1 text-base font-black tracking-[-0.02em] text-[#1d3fbf] underline-offset-4 group-hover:underline playful:text-pink">
+                  <h3 className="mb-1 text-base font-black tracking-[-0.02em] text-black underline-offset-4 group-hover:underline playful:text-pink">
                     {service.name}
                   </h3>
                  </div>

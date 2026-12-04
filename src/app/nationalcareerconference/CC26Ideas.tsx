@@ -9,10 +9,10 @@ type Participant = { name: string; detail: string; project?: string; photo: stri
 
 const participants: Participant[] = [
   { name: "Muhammad Kabir", detail: "Student innovator", photo: "/events/ideas/kabear.jpg", reel: "https://www.instagram.com/reel/DgK07G5I8-L/" },
-  { name: "Shabih Haider", detail: "Student innovator", project: "Companion for elder care", photo: "/events/ideas/shabih-haider.jpg", reel: "https://www.instagram.com/reel/DgJw0LgA_gU/" },
+  { name: "Shabih Haider", detail: "Student innovator", project: "Companion for elder care", photo: "/events/ideas/shabih-haider.jpg", reel: "https://www.instagram.com/reel/DgM_BcugEYT/" },
   { name: "Muhammad Salman Haider", detail: "Student innovator", project: "Negehban", photo: "/events/ideas/negehban-presenter.jpg", reel: "https://www.instagram.com/reel/DgKFKmOgSp-/" },
-  { name: "Umme Kulsoom", detail: "Computer Engineering, 5th semester", photo: "/events/ideas/umme-kulsoom.jpg", reel: "https://www.instagram.com/reel/DgM_BcugEYT/" },
-  { name: "Muhammad Tayseer", detail: "BCE 5th semester, Bahria University", photo: "/events/ideas/muhammad-tayseer.jpg", reel: "https://www.instagram.com/reel/DgH1sFiIdK6/" },
+  { name: "Umme Kulsoom", detail: "Computer Engineering, 5th semester", photo: "/events/ideas/umme-kulsoom.jpg", reel: "https://www.instagram.com/reel/DgH1sFiIdK6/" },
+  { name: "Muhammad Tayseer", detail: "BCE 5th semester, Bahria University", photo: "/events/ideas/muhammad-tayseer.jpg", reel: "https://www.instagram.com/reel/DgJw0LgA_gU/" },
 ];
 
 export default function CC26Ideas() {

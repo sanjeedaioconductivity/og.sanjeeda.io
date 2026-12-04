@@ -5,15 +5,14 @@ import {
   Lightbulb,
   MessagesSquare,
   Mic,
-  Ticket,
 } from "lucide-react";
 import CC26Banner from "../components/Home/CC26Banner";
 import CC26WhoWhy from "./CC26WhoWhy";
 import CC26Ideas from "./CC26Ideas";
+import { CC26StickyRegister } from "./CC26Register";
 
 // CC26 — Career Conference 2026 (Bahria University Karachi, 7–9 Dec 2026).
 // Content is taken from the conference's Instagram (@nationalcareerconference).
-const REGISTER_URL = "https://forms.gle/WasCXTsQT5cJApkB9";
 
 export const metadata: Metadata = {
   title: "CC26 · Career Conference 2026 — Human-AI Futures | Sanjeeda",
@@ -128,13 +127,6 @@ const speakers: Speaker[] = [
     post: "p/Dgad0HrCaQB/",
   },
   {
-    name: "Masood Khan",
-    field: "Operations and Growth",
-    org: "Head of Operations · DVAGO",
-    topic: "How smart operations, technology, and strong teams drive growth in a fast-changing business world.",
-    post: "p/DgczEpxlxLm/",
-  },
-  {
     name: "Zarfishan Nausheen",
     field: "Digital Marketing and AI",
     org: "Blinc Communications",
@@ -162,6 +154,69 @@ const speakers: Speaker[] = [
     topic: "How technology and customer-first thinking are shaping vendor experience in a fast-moving digital world.",
     post: "p/DgczCv5oXvn/",
   },
+  {
+    name: "Fahad Hasan Khan",
+    field: "Leadership and Business Growth",
+    org: "Managing Director and CEO · Armstrong ZE",
+    topic: "Hear from a business leader on what it takes to lead, grow, and build a successful career.",
+    post: "p/DgfdRooOBhL/",
+  },
+  {
+    name: "Farrukh Hassan",
+    field: "Philosophy, AI and Education",
+    org: "The Self Learners",
+    topic: "How philosophy, AI, and education come together to shape the way students think, learn, and grow.",
+    post: "p/DgfdS90uDYF/",
+  },
+  {
+    name: "Dr. Sana Haseeb (Pharm D)",
+    field: "Operations and Healthcare",
+    org: "Senior Branch Operations Manager · DVAGO",
+    topic: "How operations, healthcare, and management come together, and what career paths this opens for students.",
+    post: "p/DgfdUmbO1o6/",
+  },
+  {
+    name: "Samia Asad",
+    field: "Human Resources and AI",
+    org: "Smollan",
+    topic: "How AI is changing human resources, and what it means for the future of hiring, people, and workplace careers.",
+    post: "p/DgfadwZuBNu/",
+  },
+  {
+    name: "Dr. Nisar Ahmed",
+    field: "Product Management",
+    org: "Product Manager · Barrett Hodgson Pakistan",
+    topic: "What a career in product management looks like and the skills students need to grow in this role.",
+    post: "p/DgfaY8guCCQ/",
+  },
+  {
+    name: "Maleeha Masood",
+    field: "Careers in Cybersecurity",
+    org: "Kudos Consultants",
+    topic: "The career paths in cybersecurity and the skills students need to build a future in this fast-growing field.",
+    post: "p/DgfaVGVubTg/",
+  },
+  {
+    name: "Abid Hussain Awan",
+    field: "Leasing and Corporate Finance",
+    org: "OLP Financial Services",
+    topic: "How leasing and corporate finance work, and what career opportunities this field offers students.",
+    post: "p/DgfaLpuOVl3/",
+  },
+  {
+    name: "Yasir Saeed Kirmani",
+    field: "Careers in Sustainability",
+    org: "The Org. Studio",
+    topic: "How sustainability is creating new career paths and what skills students need to be part of this growing field.",
+    post: "p/Dge-vsSOVp8/",
+  },
+  {
+    name: "Syed Haris",
+    field: "Nuclear Engineering Careers",
+    org: "KANUPP (PAEC)",
+    topic: "The career paths in nuclear engineering and what it takes to build a future in this specialized field.",
+    post: "p/DgfF-U8O7iI/",
+  },
 ];
 
 // Speaker photos live in public/events/speakers/, named after the speaker
@@ -177,20 +232,6 @@ const initials = (name: string) =>
     .join("")
     .slice(0, 2)
     .toUpperCase();
-
-function RegisterButton({ className = "" }: { className?: string }) {
-  return (
-    <a
-      href={REGISTER_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`inline-flex items-center gap-2 rounded-full bg-[#e8202a] px-6 py-3 text-sm font-black uppercase tracking-[0.08em] text-white shadow-[0_10px_30px_rgba(232,32,42,0.35)] transition hover:bg-[#c9161f] ${className}`}
-    >
-      <Ticket size={18} />
-      Book your pass
-    </a>
-  );
-}
 
 export default function CC26Page() {
   return (
@@ -210,39 +251,63 @@ export default function CC26Page() {
       <CC26Ideas />
 
       {/* Speakers */}
-      <section className="mx-auto max-w-[1200px] px-5 py-14 sm:px-8">
-        <h2 className="text-3xl font-black tracking-[-0.03em] sm:text-4xl">Speakers 2026</h2>
-        <p className="mt-2 text-[#0b1640]/75">{speakers.length} speakers so far. More are announced on Instagram as the conference gets closer.</p>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+      <section className="mx-auto max-w-[1200px] px-5 pb-12 pt-8 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#e8202a]/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-[#e8202a]">
+              <Mic size={13} />
+              Speaker lineup
+            </span>
+            <h2 className="mt-3 text-3xl font-black tracking-[-0.03em] text-[#0b1640] sm:text-4xl">
+              Speakers <span className="text-[#1d3fbf]">2026</span>
+            </h2>
+            <p className="mt-1.5 text-sm text-[#0b1640]/70 sm:text-base">
+              Industry leaders on how AI is reshaping their field. More are announced on Instagram.
+            </p>
+          </div>
+          <span className="rounded-full bg-[#1d3fbf]/10 px-3 py-1 text-xs font-bold text-[#1d3fbf]">
+            {speakers.length} speakers
+          </span>
+        </div>
+
+        {/* Portrait cards: photo on top, name, role and field below. Full question shows on hover. */}
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {speakers.map((s) => {
             const photo = photoOf(s);
             return (
-            <article
-              key={s.name}
-              className="flex flex-col items-center rounded-[18px] bg-white p-4 text-center shadow-[0_12px_35px_rgba(11,22,63,0.08)] sm:p-5"
-            >
-              {photo ? (
-                <Image
-                  src={photo}
-                  alt={s.name}
-                  width={280}
-                  height={280}
-                  className="aspect-square w-full max-w-[140px] rounded-full object-cover ring-4 ring-[#e8202a]/30"
-                />
-              ) : (
-                <span className="grid aspect-square w-full max-w-[140px] place-items-center rounded-full bg-[#0b1640] text-3xl font-black text-white">
-                  {initials(s.name)}
-                </span>
-              )}
-              <h3 className="mt-3 text-sm font-black leading-tight sm:text-base">{s.name}</h3>
-              <p className="mt-0.5 text-[11px] font-semibold leading-snug text-[#0b1640]/60 sm:text-xs">{s.org}</p>
-              <p className="mt-2.5 text-[10px] font-black uppercase leading-snug tracking-[0.1em] text-[#e8202a] sm:text-[11px]">{s.field}</p>
-              <p className="mt-1 text-[11px] leading-snug text-[#0b1640]/75 sm:text-xs">{s.topic}</p>
-            </article>
+              <article
+                key={s.name}
+                title={s.topic}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-[#0b1640]/10 bg-white transition hover:-translate-y-0.5 hover:border-[#e8202a]/40 hover:shadow-md"
+              >
+                <div className="relative aspect-square w-full overflow-hidden bg-[#0b1640]">
+                  {photo ? (
+                    <Image
+                      src={photo}
+                      alt={s.name}
+                      fill
+                      sizes="(min-width:1024px) 16vw, (min-width:768px) 25vw, (min-width:640px) 33vw, 50vw"
+                      className="object-cover object-center transition duration-300 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <span className="grid h-full w-full place-items-center bg-[#0b1640] text-2xl font-black text-white">
+                      {initials(s.name)}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col p-3">
+                  <h3 className="text-sm font-black leading-5 text-[#0b1640]">{s.name}</h3>
+                  <p className="mt-0.5 line-clamp-2 text-xs leading-4 text-[#0b1640]/60">{s.org}</p>
+                  <p className="mt-auto pt-2 text-[11px] font-semibold leading-4 text-[#e8202a]">{s.field}</p>
+                </div>
+              </article>
             );
           })}
         </div>
       </section>
+
+      {/* Phone-only register bar */}
+      <CC26StickyRegister />
     </main>
   );
 }
